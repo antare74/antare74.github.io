@@ -62,7 +62,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
 
-    <link href="styles.css?v=20260830b" rel="stylesheet">
+    <link href="styles.css?v=20260830c" rel="stylesheet">
 </head>
 
 <body>
@@ -80,7 +80,7 @@
                     <li><a href="#about">About</a></li>
                     <li><a href="#skills">Skills</a></li>
                     <li><a href="#work">Work</a></li>
-                    <li><a href="tools/">Dev Tools</a></li>
+                    <li><a href="tools/">Dev Tools <span class="badge-nav">8 Tools</span></a></li>
                     <li><a href="#contact" class="nav-cta">Contact</a></li>
                 </ul>
             </nav>
@@ -129,6 +129,16 @@
                             </svg>
                         </a>
                         <a href="#contact" class="btn btn-ghost">Get in touch</a>
+                    </div>
+
+                    <!-- Highlighted Dev Tools Callout -->
+                    <div class="hero-tools-card reveal">
+                        <div class="htc-left">
+                            <span class="htc-badge">⚡ Interactive Tools Suite</span>
+                            <strong>Developer Utilities &amp; Generators</strong>
+                            <span>Password, UUID v7, QR Code, Hashes &amp; JSON</span>
+                        </div>
+                        <a href="tools/" class="btn btn-sm btn-primary" style="white-space:nowrap;">Open Tools →</a>
                     </div>
 
                     <div class="socials reveal">
@@ -357,30 +367,37 @@
                     </div>
                 </article>
 
-                <!-- Dev Tools & Generators -->
-                <article class="project">
+                <!-- Dev Tools & Generators (Highlighted) -->
+                <article class="project highlight">
                     <div class="project-top">
                         <div class="project-icon">⚡</div>
-                        <div class="project-meta"><span>8 Tools · Live</span></div>
+                        <div class="project-meta"><span>8 Web Tools · Client-Side</span><span>★ Active</span></div>
                     </div>
                     <h3>Developer Tools &amp; Generators</h3>
                     <p>
-                        A fast, client-side utility suite for developers — Password &amp; Passphrase generator,
-                        UUID v4/v7 generator, QR Code maker, Hash &amp; Checksum (MD5/SHA/HMAC), Base64 &amp; Encoders,
-                        JSON Formatter &amp; Validator, Lorem Ipsum, and API Token / Secret keys.
+                        A fast, privacy-first utility suite running 100% in your browser. Generate passwords,
+                        sortable UUID v7, custom QR codes, cryptographic hashes (MD5/SHA/HMAC), format JSON,
+                        encode Base64/Data URIs, and generate realistic test data without any backend dependencies.
                     </p>
-                    <div class="project-tags">
-                        <span>JavaScript</span><span>Web Crypto</span><span>UUID v7</span><span>QR Code</span><span>JSON</span>
+                    <div class="tool-pills">
+                        <a href="tools/password-generator/" class="tool-pill">🔐 Password</a>
+                        <a href="tools/uuid-generator/" class="tool-pill">🆔 UUID v7</a>
+                        <a href="tools/qr-generator/" class="tool-pill">📱 QR Code</a>
+                        <a href="tools/hash-generator/" class="tool-pill">⚡ Hashes</a>
+                        <a href="tools/json-formatter/" class="tool-pill">🧩 JSON</a>
+                        <a href="tools/token-generator/" class="tool-pill">🪙 Tokens</a>
+                        <a href="tools/base64-converter/" class="tool-pill">🔄 Base64</a>
+                        <a href="tools/lorem-generator/" class="tool-pill">📄 Mock Data</a>
                     </div>
                     <div class="project-links">
                         <a href="tools/">
-                            Launch tools
+                            Launch Full Suite
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.5">
                                 <path d="M7 17 17 7M9 7h8v8" />
                             </svg>
                         </a>
-                        <a href="https://github.com/antare74/antare74.github.io" target="_blank"
+                        <a href="https://github.com/antare74/antare74.github.io/tree/master/tools" target="_blank"
                             rel="noopener">Source</a>
                     </div>
                 </article>

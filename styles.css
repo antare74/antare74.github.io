@@ -578,3 +578,107 @@ section { padding: 96px 0; }
   .bento { grid-template-columns: 1fr; }
   .float-card { left: 12px; }
 }
+
+/* ---------- Highlights & Tool Pills ---------- */
+.badge-nav {
+  display: inline-flex;
+  align-items: center;
+  font-size: .68rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--grad);
+  color: #ffffff;
+  margin-left: 4px;
+  vertical-align: middle;
+  line-height: 1.3;
+}
+
+.hero-tools-card {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px -4px rgba(124, 108, 255, .15);
+  position: relative;
+  overflow: hidden;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.hero-tools-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-1);
+}
+.hero-tools-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(124, 108, 255, 0.08), rgba(34, 211, 238, 0.04));
+  pointer-events: none;
+}
+.htc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.htc-badge {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--brand-2);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.htc-left strong {
+  font-size: .95rem;
+  color: var(--text);
+  font-family: var(--font-display);
+}
+.htc-left span:not(.htc-badge) {
+  font-size: .8rem;
+  color: var(--text-dim);
+}
+
+.project.highlight {
+  border-color: rgba(124, 108, 255, .4);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  box-shadow: 0 12px 36px -10px rgba(124, 108, 255, .2);
+}
+.project.highlight .project-icon {
+  background: var(--grad);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 4px 12px rgba(124, 108, 255, .35);
+}
+
+.tool-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: .8rem;
+  font-family: var(--font-mono);
+  color: var(--text);
+  transition: all .15s ease;
+}
+.tool-pill:hover {
+  text-decoration: none;
+  border-color: var(--brand-1);
+  color: var(--brand-2);
+  transform: translateY(-1px);
+  background: var(--surface-3, #22222a);
+}
