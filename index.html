@@ -1,230 +1,356 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Portfolio</title>
-    <!-- Include Tailwind CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <!-- Include Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <!-- Include custom CSS -->
+
+    <title>Aris Wahyudiyanto — Frontend Developer &amp; UI Engineer</title>
+    <meta name="description"
+        content="Portfolio of Aris Wahyudiyanto, a frontend developer from Indonesia building clean, fast, and accessible web interfaces with JavaScript, React, and Tailwind CSS.">
+    <meta name="author" content="Aris Wahyudiyanto">
+    <meta name="keywords"
+        content="Aris Wahyudiyanto, antare74, frontend developer, web developer, UI engineer, JavaScript, React, Tailwind CSS, portfolio, Indonesia">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0c">
+    <link rel="canonical" href="https://antare74.github.io/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aris Wahyudiyanto">
+    <meta property="og:title" content="Aris Wahyudiyanto — Frontend Developer &amp; UI Engineer">
+    <meta property="og:description"
+        content="Frontend developer from Indonesia building clean, fast, and accessible web interfaces.">
+    <meta property="og:url" content="https://antare74.github.io/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://github.com/antare74.png">
+    <meta property="og:image:alt" content="Aris Wahyudiyanto">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Aris Wahyudiyanto — Frontend Developer &amp; UI Engineer">
+    <meta name="twitter:description"
+        content="Frontend developer from Indonesia building clean, fast, and accessible web interfaces.">
+    <meta name="twitter:image" content="https://github.com/antare74.png">
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Aris Wahyudiyanto",
+      "alternateName": "antare74",
+      "url": "https://antare74.github.io/",
+      "image": "https://github.com/antare74.png",
+      "jobTitle": "Frontend Developer",
+      "nationality": "Indonesian",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Universitas Esa Unggul"
+      },
+      "knowsAbout": ["Frontend Development", "JavaScript", "TypeScript", "React", "Tailwind CSS", "Web Performance", "Accessibility"],
+      "sameAs": ["https://github.com/antare74"]
+    }
+    </script>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
     <link href="styles.css" rel="stylesheet">
 </head>
 
-<body class="bg-gray-100">
+<body>
 
-    <!-- Navigation -->
-    <nav class="bg-blue-500 text-white py-4 fixed top-0 w-full z-50">
-        <div class="container mx-auto flex justify-between items-center">
-            <span class="font-semibold text-xl">GitHub Profile</span>
-            <button id="nav-toggle" class="block md:hidden focus:outline-none">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 6h16M4 12h16m-7 6h7"></path>
-                </svg>
-            </button>
-            <ul id="nav-menu" class="hidden md:flex md:space-x-4">
-                <li><a href="#about" class="hover:text-gray-300">About</a></li>
-                <li><a href="#portfolio" class="hover:text-gray-300">Portfolio</a></li>
-                <li><a href="#gists" class="hover:text-gray-300">Gists</a></li>
-                <li><a href="#contact" class="hover:text-gray-300">Contact</a></li>
-            </ul>
-        </div>
-    </nav>
+    <!-- ================= NAV ================= -->
+    <header class="nav" id="nav">
+        <div class="nav-inner">
+            <a href="#top" class="logo">
+                <span class="mark">A</span>
+                <span>aris<span class="gradient-text">.dev</span></span>
+            </a>
 
-    <!-- Hero Section -->
-    <section class="bg-blue-500 text-white py-20 px-4">
-        <div class="container mx-auto">
-            <h1 class="text-4xl font-bold mb-4">Hello, I'm Your Name</h1>
-            <p class="text-lg">I'm a passionate <span class="text-yellow-500">developer/designer</span> ready to
-                take on new challenges.</p>
-        </div>
-    </section>
+            <nav>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#work">Work</a></li>
+                    <li><a href="#contact" class="nav-cta">Contact</a></li>
+                </ul>
+            </nav>
 
-    <!-- About Section -->
-    <section id="about" class="py-20 px-4">
-        <div class="container mx-auto">
-            <h2 class="text-2xl font-bold mb-4">About Me</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <img id="profile-image" src="" alt="Your Name" class="rounded-full w-40 h-40 object-cover mx-auto">
-                </div>
-                <div>
-                    <p id="bio" class="text-lg bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis ut risus vel
-                        metus malesuada feugiat.</p>
-                    <p class="text-lg"><i class="fas fa-user text-yellow-500 mr-2"></i><span id="name">Your Name</span> (<span id="username">Username</span>)</p>
-                    <p class="text-lg"><i class="fas fa-users text-yellow-500 mr-2"></i>Followers: <span id="followers">0</span></p>
-                    <p class="text-lg"><i class="fas fa-star text-yellow-500 mr-2"></i>Stars: <span id="stars">0</span></p>
-                </div>
+            <div style="display:flex; gap:8px;">
+                <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+                    <span id="themeIcon">☾</span>
+                </button>
+                <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">☰</button>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- Portfolio Section -->
-    <section id="portfolio" class="py-20 px-4">
-        <div class="container mx-auto">
-            <h2 class="text-2xl font-bold mb-4">GitHub Repositories</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="repo-list">
-                <!-- GitHub repositories will be populated dynamically with JavaScript -->
-            </div>
-        </div>
-    </section>
+    <main id="top">
 
-    <!-- Gists Section -->
-    <section id="gists" class="bg-blue-500 text-white py-20 px-4">
-        <div class="container mx-auto">
-            <h2 class="text-2xl font-bold mb-4">Gists</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="gist-list">
-                <!-- Gists will be populated dynamically with JavaScript -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="bg-blue-500 text-white py-20 px-4">
-        <div class="container mx-auto">
-            <h2 class="text-2xl font-bold mb-4">Contact Me</h2>
-            <form id="contactForm" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- ================= HERO ================= -->
+        <section class="hero container">
+            <div class="hero-grid">
                 <div>
-                    <label for="name" class="block mb-2 text-gray-900">Name</label>
-                    <input type="text" id="name" name="name" class="w-full bg-gray-200 text-gray-900 px-4 py-2 rounded">
-                </div>
-                <div>
-                    <label for="email" class="block mb-2 text-gray-900">Email</label>
-                    <input type="email" id="email" name="email" class="w-full bg-gray-200 text-gray-900 px-4 py-2 rounded">
-                </div>
-                <div class="col-span-2">
-                    <label for="message" class="block mb-2 text-gray-900">Message</label>
-                    <textarea id="message" name="message" rows="4"
-                        class="w-full bg-gray-200 text-gray-900 px-4 py-2 rounded"></textarea>
-                </div>
-                <div class="col-span-2">
-                    <button type="submit"
-                        class="bg-yellow-500 text-white py-2 px-6 rounded hover:bg-yellow-600">Send
-                        Message</button>
-                </div>
-            </form>
-        </div>
-    </section>
+                    <span class="hero-badge reveal">
+                        <span class="pulse"></span> Available for freelance &amp; internship
+                    </span>
 
-    <!-- Footer Section -->
-    <footer class="bg-blue-500 text-white py-4">
-        <div class="container mx-auto text-center">
-            <p>&copy; 2024 Your Name. All rights reserved.</p>
-            <!-- Social Media Links -->
-            <div class="mt-4">
-                <!-- Example: -->
-                <!-- <a href="#" class="text-white hover:text-gray-300 mx-2"><i class="fab fa-twitter"></i></a> -->
+                    <h1 class="reveal">
+                        <span class="line">Hi, I'm Aris —</span>
+                        <span class="line gradient-text">frontend developer</span>
+                    </h1>
+
+                    <p class="hero-sub reveal">
+                        I design and build web interfaces that feel fast, look sharp, and stay
+                        maintainable. Currently studying Informatics at Universitas Esa Unggul
+                        while shipping side projects.
+                    </p>
+
+                    <p class="hero-role reveal">
+                        <span id="typed"></span><span class="caret">&nbsp;</span>
+                    </p>
+
+                    <div class="btn-row reveal">
+                        <a href="#work" class="btn btn-primary">
+                            View my work
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </a>
+                        <a href="#contact" class="btn btn-ghost">Get in touch</a>
+                    </div>
+
+                    <div class="socials reveal">
+                        <a href="https://github.com/antare74" target="_blank" rel="noopener" aria-label="GitHub">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5Z" />
+                            </svg>
+                        </a>
+                        <a href="mailto:aris.wahyudiyanto755@student.esaunggul.ac.id" aria-label="Email">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13A2.5 2.5 0 0 1 19.5 21h-15A2.5 2.5 0 0 1 2 18.5v-13Zm2.2.3 7.8 5.9 7.8-5.9H4.2ZM20 7.6l-7.4 5.6a1 1 0 0 1-1.2 0L4 7.6v10.9h16V7.6Z" />
+                            </svg>
+                        </a>
+                        <a href="pdf-viewer/index.html" aria-label="PDF Coordinate Viewer tool">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5L14 3.5ZM8 13h1.6c1.2 0 2 .8 2 1.9s-.8 1.9-2 1.9H9v2H8v-5.8Zm1 1v1.7h.6c.5 0 .9-.3.9-.85s-.4-.85-.9-.85H9Zm5-1h1.6c1.5 0 2.5 1.1 2.5 2.9s-1 2.9-2.5 2.9H14V13Zm1 1v3.8h.5c.9 0 1.5-.7 1.5-1.9s-.6-1.9-1.5-1.9H15Z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hero-visual reveal">
+                    <span class="glow"></span>
+                    <div class="portrait">
+                        <img src="https://github.com/antare74.png" alt="Portrait of Aris Wahyudiyanto"
+                            loading="eager" width="480" height="600">
+                    </div>
+                    <div class="float-card">
+                        <b id="repoCount">—</b>
+                        public repositories
+                    </div>
+                </div>
             </div>
+
+            <span class="scroll-hint">scroll</span>
+        </section>
+
+        <!-- ================= MARQUEE ================= -->
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span>JavaScript</span><span>TypeScript</span><span>React</span><span>Tailwind CSS</span>
+                <span>Node.js</span><span>HTML5</span><span>CSS3</span><span>Git</span><span>Figma</span>
+                <span>JavaScript</span><span>TypeScript</span><span>React</span><span>Tailwind CSS</span>
+                <span>Node.js</span><span>HTML5</span><span>CSS3</span><span>Git</span><span>Figma</span>
+            </div>
+        </div>
+
+        <!-- ================= ABOUT ================= -->
+        <section id="about" class="container">
+            <div class="section-kicker reveal">01 — About</div>
+            <h2 class="section-title reveal">Building for the web,<br>one detail at a time.</h2>
+
+            <div class="about-grid mt reveal" style="margin-top:34px;">
+                <div>
+                    <p>
+                        I'm <strong>Aris Wahyudiyanto</strong>, an Informatics student and self-taught
+                        frontend developer based in Indonesia. I got into code because I liked taking
+                        interfaces apart to see how they worked — and I never really stopped.
+                    </p>
+                    <p>
+                        These days I focus on the frontend: turning designs into responsive, accessible
+                        interfaces with <strong>vanilla JS</strong>, <strong>React</strong>, and
+                        <strong>Tailwind</strong>. I care about performance budgets, clean semantics,
+                        and code that the next person can actually read.
+                    </p>
+                    <p>
+                        Outside the browser I build small utilities that solve my own problems — like the
+                        PDF Coordinate Viewer you'll find in the work section below.
+                    </p>
+                </div>
+
+                <aside class="about-side">
+                    <h4>// quick facts</h4>
+                    <div class="fact"><span>Location</span><b>Indonesia (GMT+7)</b></div>
+                    <div class="fact"><span>Focus</span><b>Frontend / UI Engineering</b></div>
+                    <div class="fact"><span>Studying</span><b>Informatics @ Esa Unggul</b></div>
+                    <div class="fact"><span>Currently</span><b>Open to work</b></div>
+                    <div class="fact"><span>GitHub</span><b><a href="https://github.com/antare74"
+                                target="_blank" rel="noopener">@antare74</a></b></div>
+                </aside>
+            </div>
+
+            <div class="bento reveal">
+                <div class="cell">
+                    <div class="num gradient-text" id="statRepos">—</div>
+                    <div class="lbl">public repos</div>
+                </div>
+                <div class="cell">
+                    <div class="num gradient-text" id="statFollowers">—</div>
+                    <div class="lbl">GitHub followers</div>
+                </div>
+                <div class="cell">
+                    <div class="num gradient-text" id="statStars">—</div>
+                    <div class="lbl">stars earned</div>
+                </div>
+                <div class="cell">
+                    <div class="num gradient-text">3+</div>
+                    <div class="lbl">years writing code</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SKILLS ================= -->
+        <section id="skills" class="container">
+            <div class="section-kicker reveal">02 — Skills</div>
+            <h2 class="section-title reveal">The stack I reach for.</h2>
+            <p class="section-lead reveal">A pragmatic toolset — enough to design, build, and ship a
+                product front to back.</p>
+
+            <div class="skill-cols mt reveal" style="margin-top:34px;">
+                <div class="skill-card">
+                    <h4>Languages</h4>
+                    <div class="chips">
+                        <span class="chip">JavaScript (ES2023)</span>
+                        <span class="chip">TypeScript</span>
+                        <span class="chip">HTML5</span>
+                        <span class="chip">CSS3 / Sass</span>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <h4>Frameworks &amp; UI</h4>
+                    <div class="chips">
+                        <span class="chip">React</span>
+                        <span class="chip">Next.js</span>
+                        <span class="chip">Tailwind CSS</span>
+                        <span class="chip">Vite</span>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <h4>Tooling</h4>
+                    <div class="chips">
+                        <span class="chip">Git &amp; GitHub</span>
+                        <span class="chip">Webpack</span>
+                        <span class="chip">Node.js</span>
+                        <span class="chip">Figma</span>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <h4>Practices</h4>
+                    <div class="chips">
+                        <span class="chip">Responsive design</span>
+                        <span class="chip">Accessibility (a11y)</span>
+                        <span class="chip">Web performance</span>
+                        <span class="chip">Clean code</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= WORK ================= -->
+        <section id="work" class="container">
+            <div class="section-kicker reveal">03 — Selected work</div>
+            <h2 class="section-title reveal">Things I've built.</h2>
+            <p class="section-lead reveal">A featured project plus a live pull of my most recent
+                repositories from GitHub.</p>
+
+            <div class="projects-grid mt reveal" id="projectsGrid" style="margin-top:34px;">
+                <!-- Featured (static) -->
+                <article class="project featured">
+                    <div class="project-top">
+                        <div class="project-icon">📐</div>
+                        <div class="project-meta"><span>Tool · Live</span></div>
+                    </div>
+                    <h3>PDF Coordinate Viewer</h3>
+                    <p>
+                        A browser tool for inspecting PDF pages and reading back exact coordinates of any
+                        region — handy for templating, form-field mapping, and generating PDFs
+                        programmatically. Built with pdf.js and a canvas selection layer, no backend.
+                    </p>
+                    <div class="project-tags">
+                        <span>JavaScript</span><span>pdf.js</span><span>Canvas API</span><span>Tailwind</span>
+                    </div>
+                    <div class="project-links">
+                        <a href="pdf-viewer/index.html">
+                            Open tool
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M7 17 17 7M9 7h8v8" />
+                            </svg>
+                        </a>
+                        <a href="https://github.com/antare74/antare74.github.io" target="_blank" rel="noopener">Source</a>
+                    </div>
+                </article>
+                <!-- GitHub repos injected here by script.js -->
+            </div>
+
+            <p class="small muted reveal" style="margin-top:22px; color:var(--text-faint); font-family:var(--font-mono); font-size:.8rem;">
+                More on <a href="https://github.com/antare74?tab=repositories" target="_blank"
+                    rel="noopener">github.com/antare74</a>
+            </p>
+        </section>
+
+        <!-- ================= CONTACT ================= -->
+        <section id="contact" class="container contact">
+            <div class="section-kicker reveal">04 — Contact</div>
+            <h2 class="reveal">Let's build<br>something good.</h2>
+            <p class="reveal">
+                Got a project, a role, or just want to talk shop about the frontend? My inbox is open.
+            </p>
+            <div class="btn-row reveal">
+                <a href="mailto:aris.wahyudiyanto755@student.esaunggul.ac.id" class="btn btn-primary">
+                    Say hello
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+                <a href="https://github.com/antare74" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>© <span id="year"></span> Aris Wahyudiyanto</span>
+            <span>Built with vanilla HTML · CSS · JS</span>
+            <span class="to-top" id="toTop">back to top ↑</span>
         </div>
     </footer>
 
-    <!-- Include JavaScript -->
-    <script>
-        document.getElementById('nav-toggle').addEventListener('click', function () {
-            document.getElementById('nav-menu').classList.toggle('hidden');
-        });
-
-        // Fetch data from GitHub API and populate repository section
-        fetch('https://api.github.com/users/antare74/repos')
-            .then(response => response.json())
-            .then(data => {
-                const repoContainer = document.getElementById('repo-list');
-
-                data.forEach(repo => {
-                    const repoCard = document.createElement('div');
-                    repoCard.className = 'bg-white p-6 rounded shadow-md text-black';
-
-                    const repoName = document.createElement('h3');
-                    repoName.className = 'text-xl font-semibold mb-2';
-                    const repoLink = document.createElement('a');
-                    repoLink.href = repo.html_url;
-                    repoLink.textContent = repo.name;
-                    repoName.appendChild(repoLink);
-                    repoCard.appendChild(repoName);
-
-                    const repoDescription = document.createElement('p');
-                    repoDescription.className = 'text-gray-700';
-                    repoDescription.textContent = repo.description || 'No description available.';
-                    repoCard.appendChild(repoDescription);
-
-                    repoContainer.appendChild(repoCard);
-                });
-            })
-            .catch(error => {
-                console.error('Error fetching repository data:', error);
-            });
-
-        // Fetch data from GitHub Gist API and populate gist section
-        fetch('https://api.github.com/users/antare74/gists')
-            .then(response => response.json())
-            .then(data => {
-                const gistContainer = document.getElementById('gist-list');
-
-                data.forEach(gist => {
-                    const gistCard = document.createElement('div');
-                    gistCard.className = 'bg-white p-6 rounded shadow-md text-black';
-
-                    const gistName = document.createElement('h3');
-                    gistName.className = 'text-xl font-semibold mb-2';
-                    const gistLink = document.createElement('a');
-                    gistLink.href = gist.html_url;
-                    gistLink.textContent = gist.description || 'Untitled';
-                    gistName.appendChild(gistLink);
-                    gistCard.appendChild(gistName);
-
-                    const gistFiles = document.createElement('ul');
-                    Object.keys(gist.files).forEach(fileName => {
-                        const fileItem = document.createElement('li');
-                        fileItem.textContent = fileName;
-                        gistFiles.appendChild(fileItem);
-                    });
-                    gistCard.appendChild(gistFiles);
-
-                    gistContainer.appendChild(gistCard);
-                });
-            })
-            .catch(error => {
-                console.error('Error fetching gist data:', error);
-            });
-
-        // Fetch data from GitHub API to get profile information
-        fetch('https://api.github.com/users/antare74')
-            .then(response => response.json())
-            .then(user => {
-                const profileImage = document.getElementById('profile-image');
-                profileImage.src = user.avatar_url;
-                profileImage.alt = user.login;
-
-                const name = document.getElementById('name');
-                name.textContent = user.name || user.login;
-
-                const username = document.getElementById('username');
-                username.textContent = user.login;
-
-                const bio = document.getElementById('bio');
-                bio.textContent = user.bio || 'No bio available.';
-
-                const followers = document.getElementById('followers');
-                followers.textContent = user.followers || '0';
-
-                const stars = document.getElementById('stars');
-                fetch(`https://api.github.com/users/antare74/starred`)
-                    .then(response => response.json())
-                    .then(starredRepos => {
-                        stars.textContent = starredRepos.length || '0';
-                    })
-                    .catch(error => {
-                        console.error('Error fetching starred repos:', error);
-                    });
-            })
-            .catch(error => {
-                console.error('Error fetching profile data:', error);
-            });
-    </script>
+    <script src="script.js"></script>
 </body>
 
 </html>
