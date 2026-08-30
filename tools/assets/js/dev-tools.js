@@ -39,32 +39,51 @@
     }
   }
 
-  /* ---------- Header Injection ---------- */
+  /* ---------- Header Injection (dynamic navbar) ---------- */
+  const SITE = BASE ? new URL("../", BASE).href : "/";
+
   function mountHeader(toolTitle) {
     if ($(".dt-header")) return;
+
+    const menu = [
+      { label: "Portfolio", href: SITE },
+      { label: "Dev Tools", href: BASE, active: true },
+      { label: "PDF Tools", href: SITE + "pdf-viewer/" },
+    ];
+    const links = menu
+      .map((m) => `<a href="${m.href}"${m.active ? ' class="active" aria-current="page"' : ""}>${m.label}</a>`)
+      .join("");
+    const burger = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`;
+
     const h = document.createElement("header");
     h.className = "dt-header";
-    const isHub = !toolTitle;
-
     h.innerHTML = `
       <div class="wrap">
         <a class="dt-brand" href="${BASE}">
           <span class="mark">DT</span>
           <span>Dev<span class="gradient-text">Tools</span></span>
         </a>
+        <nav class="dt-nav" id="dtNav">${links}</nav>
         <div class="dt-header-actions">
-          ${isHub ? `
-            <a class="dt-nav-link" href="../pdf-viewer/">PDF Tools</a>
-            <a class="dt-nav-link" href="../">← Portfolio</a>
-          ` : `
-            <a class="dt-nav-link" href="${BASE}">← <span>All Tools</span></a>
-          `}
           <button class="icon-btn" id="dt-theme" aria-label="Toggle theme" title="Toggle theme">☾</button>
+          <button class="icon-btn dt-burger" id="dtBurger" aria-label="Menu" aria-expanded="false">${burger}</button>
         </div>
       </div>
     `;
     document.body.prepend(h);
     if (toolTitle) document.title = toolTitle + " — Dev Tools";
+
+    const nav = $("#dtNav"), burgerBtn = $("#dtBurger");
+    const close = () => { nav.classList.remove("open"); burgerBtn.setAttribute("aria-expanded", "false"); };
+    burgerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = nav.classList.toggle("open");
+      burgerBtn.setAttribute("aria-expanded", String(open));
+    });
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+    document.addEventListener("click", (e) => { if (!h.contains(e.target)) close(); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
     initTheme();
   }
 

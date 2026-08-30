@@ -77,8 +77,8 @@ button { font-family: inherit; }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-soft);
 }
-.dt-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
-.dt-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.dt-header .wrap { position: relative; display: flex; align-items: center; gap: 16px; height: 58px; }
+.dt-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--text); flex-shrink: 0; }
 .dt-brand:hover { text-decoration: none; }
 .dt-brand .mark {
   width: 28px; height: 28px; border-radius: 8px;
@@ -86,9 +86,19 @@ button { font-family: inherit; }
   color: #fff; font-size: .8rem; font-weight: 800;
   box-shadow: 0 2px 8px rgba(124, 108, 255, .35);
 }
-.dt-header-actions { display: flex; gap: 12px; align-items: center; }
-.dt-nav-link { font-size: .88rem; color: var(--text-dim); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-.dt-nav-link:hover { color: var(--text); text-decoration: none; }
+
+/* ---- dynamic navbar ---- */
+.dt-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.dt-nav a {
+  font-size: .88rem; font-weight: 500; color: var(--text-dim);
+  padding: 7px 12px; border-radius: 8px; white-space: nowrap;
+  transition: color .15s ease, background .15s ease;
+}
+.dt-nav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+.dt-nav a.active { color: var(--text); background: var(--surface-2); font-weight: 600; }
+
+.dt-header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.dt-burger { display: none; }
 .icon-btn {
   width: 36px; height: 36px; border: 1px solid var(--border); background: var(--surface);
   border-radius: 9px; color: var(--text); display: grid; place-items: center;
@@ -409,9 +419,27 @@ input[type="color"] {
   .wrap { padding: 0 20px; }
 }
 
+@media (max-width: 760px) {
+  .dt-burger { display: grid; }
+  .dt-nav {
+    position: absolute; top: calc(100% + 8px); right: 0; left: auto;
+    min-width: 180px;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px; box-shadow: var(--shadow);
+    margin-left: 0;
+    transform: translateY(-8px); opacity: 0; pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .dt-nav.open { transform: none; opacity: 1; pointer-events: auto; }
+  .dt-nav a { padding: 10px 12px; font-size: .92rem; }
+  .dt-header-actions { margin-left: auto; }
+}
+
 @media (max-width: 600px) {
   .wrap { padding: 0 16px; }
   .dt-header .wrap { height: 54px; }
+  .dt-nav { left: 12px; right: 12px; min-width: 0; }
   .dt-hero { padding: 28px 0 12px; }
   .tool-shell { padding-top: 18px; padding-bottom: 50px; }
   .tool-shell .dt-hero { padding: 0 0 16px; }
@@ -444,6 +472,5 @@ input[type="color"] {
 
 @media (max-width: 400px) {
   .checkbox-grid { grid-template-columns: 1fr; }
-  .dt-header-actions { gap: 8px; }
-  .dt-header-actions .dt-nav-link span { display: none; }
+  .dt-brand span:not(.mark) { display: none; }
 }

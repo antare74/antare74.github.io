@@ -31,20 +31,45 @@
     }
   }
 
-  /* ---------- header injection ---------- */
+  /* ---------- header injection (dynamic navbar) ---------- */
+  const SITE = new URL("../", BASE).href; // -> site root
+
   function mountHeader(title) {
     if ($(".pt-header")) return;
+    const menu = [
+      { label: "Portfolio", href: SITE },
+      { label: "Dev Tools", href: SITE + "tools/" },
+      { label: "PDF Tools", href: BASE, active: true },
+    ];
+    const links = menu
+      .map((m) => '<a href="' + m.href + '"' + (m.active ? ' class="active" aria-current="page"' : "") + ">" + m.label + "</a>")
+      .join("");
+    const burger = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+
     const h = document.createElement("header");
     h.className = "pt-header";
     h.innerHTML =
       '<div class="wrap">' +
       '<a class="pt-brand" href="' + BASE + '"><span class="mark">PT</span><span>PDF<span class="gradient-text">Tools</span></span></a>' +
+      '<nav class="pt-nav" id="ptNav">' + links + "</nav>" +
       '<div class="pt-header-actions">' +
-      '<a class="pt-back" href="' + BASE + '">← <span>All Tools</span></a>' +
       '<button class="icon-btn" id="pt-theme" aria-label="Toggle theme" title="Toggle theme"></button>' +
+      '<button class="icon-btn pt-burger" id="ptBurger" aria-label="Menu" aria-expanded="false">' + burger + "</button>" +
       "</div></div>";
     document.body.prepend(h);
     if (title) document.title = title + " — PDF Tools";
+
+    const nav = $("#ptNav"), burgerBtn = $("#ptBurger");
+    const close = () => { nav.classList.remove("open"); burgerBtn.setAttribute("aria-expanded", "false"); };
+    burgerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = nav.classList.toggle("open");
+      burgerBtn.setAttribute("aria-expanded", String(open));
+    });
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+    document.addEventListener("click", (e) => { if (!h.contains(e.target)) close(); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
     initTheme();
   }
 
