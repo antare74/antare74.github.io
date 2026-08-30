@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator — Dev Tools</title>
+    <meta name="description" content="Generate strong, secure random passwords, memorable passphrases, and PINs. Client-side, cryptographically secure with entropy meter.">
+    <link rel="canonical" href="https://antare74.github.io/tools/password-generator/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Security</div>
+            <h1>Password <span class="gradient-text">Generator</span></h1>
+            <p>Generate strong, cryptographically secure random passwords, readable passphrases, and PINs. 100% client-side.</p>
+        </div>
+
+        <div class="tabs" id="modeTabs">
+            <button class="tab-btn active" data-mode="password">Random Password</button>
+            <button class="tab-btn" data-mode="passphrase">Memorable Passphrase</button>
+            <button class="tab-btn" data-mode="pin">PIN Code</button>
+        </div>
+
+        <!-- Primary Output Box -->
+        <div class="output-box">
+            <div class="output-text" id="primaryOutput">...</div>
+            <div class="output-actions">
+                <button class="btn btn-secondary btn-icon" id="btnRefresh" title="Regenerate (Space/Enter)">🔄</button>
+                <button class="btn btn-primary" id="btnCopy">Copy</button>
+            </div>
+        </div>
+
+        <!-- Strength Meter -->
+        <div class="meter-container" id="strengthMeter">
+            <div class="meter-track">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+            <div class="meter-labels">
+                <span class="meter-title">Strength: <strong id="meterText" class="meter-value">-</strong> (<span id="entropyText">0 bits</span>)</span>
+                <span class="meter-title" id="crackTime">Crack time: -</span>
+            </div>
+        </div>
+
+        <!-- Options Panel: Random Password -->
+        <div class="panel" id="panelPassword">
+            <h3>Password Settings</h3>
+            <div class="field" style="margin-bottom:16px;">
+                <div class="field-header">
+                    <label for="pwdLength">Password Length</label>
+                    <span class="field-val" id="pwdLengthVal">16</span>
+                </div>
+                <input type="range" id="pwdLength" min="6" max="128" value="16">
+            </div>
+
+            <div class="checkbox-grid">
+                <label class="check-item">
+                    <input type="checkbox" id="chkUpper" checked>
+                    <span>Uppercase (A-Z)</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" id="chkLower" checked>
+                    <span>Lowercase (a-z)</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" id="chkDigits" checked>
+                    <span>Numbers (0-9)</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" id="chkSymbols" checked>
+                    <span>Symbols (!@#$%^&*)</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" id="chkNoSimilar">
+                    <span>Exclude Similar (i, l, 1, L, o, 0, O)</span>
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" id="chkNoAmbiguous">
+                    <span>Exclude Ambiguous ({ } [ ] ( ) / \ ' " ` ~)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Options Panel: Passphrase -->
+        <div class="panel" id="panelPassphrase" style="display:none;">
+            <h3>Passphrase Settings</h3>
+            <div class="field" style="margin-bottom:16px;">
+                <div class="field-header">
+                    <label for="passWords">Number of Words</label>
+                    <span class="field-val" id="passWordsVal">4</span>
+                </div>
+                <input type="range" id="passWords" min="3" max="10" value="4">
+            </div>
+            <div class="controls-grid">
+                <div class="field">
+                    <label for="passSep">Word Separator</label>
+                    <select id="passSep">
+                        <option value="-">Hyphen (-)</option>
+                        <option value="_">Underscore (_)</option>
+                        <option value=".">Period (.)</option>
+                        <option value=" ">Space ( )</option>
+                        <option value="/">Slash (/)</option>
+                        <option value="">None (Concatenated)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="passCapitalize">Capitalization</label>
+                    <select id="passCapitalize">
+                        <option value="title">Title Case (Word)</option>
+                        <option value="lower">lowercase (word)</option>
+                        <option value="upper">UPPERCASE (WORD)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="checkbox-grid" style="margin-top:14px;">
+                <label class="check-item">
+                    <input type="checkbox" id="chkPassNumber" checked>
+                    <span>Include a random number</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Options Panel: PIN -->
+        <div class="panel" id="panelPin" style="display:none;">
+            <h3>PIN Settings</h3>
+            <div class="field">
+                <div class="field-header">
+                    <label for="pinLength">PIN Digits</label>
+                    <span class="field-val" id="pinLengthVal">6</span>
+                </div>
+                <input type="range" id="pinLength" min="4" max="16" value="6">
+            </div>
+        </div>
+
+        <!-- Bulk Generator Section -->
+        <div class="panel">
+            <h3>
+                <span>Bulk Generator</span>
+                <span class="badge badge-info">Multi</span>
+            </h3>
+            <div class="field" style="margin-bottom: 14px;">
+                <div class="field-header">
+                    <label for="bulkCount">Quantity to generate</label>
+                    <span class="field-val" id="bulkCountVal">5</span>
+                </div>
+                <input type="range" id="bulkCount" min="3" max="50" value="5">
+            </div>
+            <div class="actions-row">
+                <button class="btn btn-secondary btn-sm" id="btnBulkGen">Generate Batch</button>
+                <button class="btn btn-secondary btn-sm" id="btnBulkCopy">Copy All</button>
+                <button class="btn btn-secondary btn-sm" id="btnBulkDownload">Download .txt</button>
+            </div>
+            <div class="bulk-list" id="bulkList"></div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · Cryptographically secure (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("Password Generator");
+        const { $, $$, randomInt, randomBytes, copyText, downloadFile, toast } = DT;
+
+        // Rich English Wordlist for passphrases
+        const WORDLIST = [
+            "ability", "able", "about", "above", "accept", "account", "across", "action", "active", "activity",
+            "actor", "adapt", "address", "advance", "advice", "affect", "afford", "after", "again", "against",
+            "agent", "agree", "ahead", "airport", "alarm", "album", "alert", "alien", "alive", "alley",
+            "allow", "almost", "alone", "along", "alpha", "already", "also", "alter", "always", "amber",
+            "among", "amount", "anchor", "ancient", "angel", "anger", "animal", "annual", "another", "answer",
+            "apart", "apple", "apply", "approve", "arcade", "arctic", "arena", "argue", "armor", "army",
+            "around", "arrange", "arrest", "arrive", "arrow", "artist", "aspect", "assure", "atomic", "attach",
+            "attack", "attend", "audit", "august", "author", "auto", "autumn", "avatar", "avenue", "avoid",
+            "awake", "aware", "balance", "balcony", "ball", "bamboo", "banana", "banner", "baron", "barrel",
+            "basic", "basket", "battle", "beach", "beacon", "beam", "beauty", "become", "before", "begin",
+            "behave", "behind", "believe", "belong", "bench", "benefit", "berry", "beside", "better", "beyond",
+            "bicycle", "binary", "bird", "birth", "biscuit", "blade", "blank", "blaze", "blend", "bless",
+            "blind", "block", "blossom", "blue", "board", "boat", "body", "bold", "bomb", "bonus",
+            "boost", "border", "bounce", "brain", "brave", "bread", "break", "breeze", "bridge", "bright",
+            "bring", "broad", "bronze", "brother", "bubble", "budget", "buffalo", "build", "bullet", "bundle",
+            "bunker", "burst", "bus", "bush", "butter", "button", "buyer", "cabin", "cable", "cactus",
+            "cage", "cake", "calendar", "calm", "camera", "camp", "canal", "cancel", "candle", "cannon",
+            "canyon", "canvas", "capital", "captain", "carbon", "card", "cargo", "carpet", "carry", "castle",
+            "casual", "catalyst", "catch", "cater", "cause", "cave", "celestial", "cement", "center", "century",
+            "cereal", "chain", "chair", "chalk", "champion", "change", "channel", "chaos", "chapter", "charge",
+            "chase", "chat", "cheap", "check", "cheese", "chef", "cherry", "chest", "chief", "child",
+            "chimney", "choice", "choose", "chronic", "circle", "citizen", "city", "civil", "claim", "clarity",
+            "classic", "clay", "clean", "clerk", "clever", "cliff", "climate", "climb", "clinic", "clip",
+            "clock", "cloud", "clover", "club", "clutch", "coach", "coast", "cobalt", "coconut", "coffee",
+            "coin", "cold", "collect", "colony", "color", "column", "combat", "combine", "comet", "comfort",
+            "comic", "common", "compact", "compass", "complex", "compose", "compute", "concept", "confirm", "connect",
+            "conquer", "contact", "content", "control", "convert", "cookie", "copper", "coral", "corner", "correct",
+            "cosmos", "cotton", "couch", "country", "couple", "courage", "cousin", "cover", "cradle", "craft",
+            "crane", "crash", "crater", "crawl", "crazy", "cream", "credit", "creek", "crew", "cricket",
+            "crime", "crisp", "critic", "cross", "crowd", "crown", "crucial", "cruise", "crystal", "cube",
+            "culture", "cupboard", "curious", "current", "curtain", "cushion", "custom", "cyber", "cycle", "daily",
+            "damage", "dance", "danger", "daring", "dark", "darling", "dash", "database", "daughter", "dawn",
+            "daylight", "dazzle", "deal", "decade", "december", "decide", "deck", "declare", "decor", "decrease",
+            "defense", "define", "degree", "delay", "deliver", "delta", "demand", "demise", "denial", "dense",
+            "depart", "depend", "deposit", "depth", "deputy", "derive", "desert", "design", "desk", "despair",
+            "destroy", "detail", "detect", "develop", "device", "devote", "dialog", "diamond", "diary", "diesel",
+            "diet", "differ", "digital", "dignity", "dilemma", "dinner", "dinosaur", "direct", "dirt", "disable",
+            "discover", "display", "distance", "divert", "divide", "divorce", "dizzy", "doctor", "document", "dolphin",
+            "domain", "donate", "donkey", "dragon", "drama", "drastic", "draw", "dream", "dress", "drift",
+            "drill", "drink", "drip", "drive", "drop", "drum", "dry", "duck", "duct", "dumb",
+            "dune", "during", "dust", "dwarf", "dynamic", "eagle", "early", "earn", "earth", "ease",
+            "echo", "ecology", "economy", "edge", "editor", "educate", "effort", "eight", "elastic", "elder",
+            "electric", "element", "elephant", "elevator", "elite", "embark", "embrace", "emerald", "emerge", "emotion",
+            "emperor", "empire", "employ", "empower", "empty", "enable", "enact", "endless", "endorse", "enemy",
+            "energy", "enforce", "engage", "engine", "enhance", "enjoy", "enlist", "enough", "enrich", "enroll",
+            "ensure", "enter", "entire", "entry", "envelope", "episode", "equal", "equip", "era", "erase",
+            "erode", "erosion", "error", "erupt", "escape", "essay", "essence", "estate", "eternal", "ethics",
+            "evidence", "evil", "evolve", "exact", "example", "excess", "exchange", "excite", "exclude", "excuse",
+            "execute", "exercise", "exhaust", "exhibit", "exile", "exist", "exit", "exotic", "expand", "expect",
+            "expert", "explain", "explode", "explore", "export", "expose", "express", "extend", "extra", "fabric",
+            "face", "faculty", "fade", "faint", "faith", "falcon", "false", "fame", "family", "famous",
+            "fancy", "fantasy", "farmer", "fashion", "fast", "fatal", "father", "fatigue", "fault", "favorite",
+            "feature", "february", "federal", "fee", "feed", "feel", "female", "fence", "festival", "fetch",
+            "fever", "fiber", "fiction", "field", "figure", "file", "film", "filter", "final", "finance",
+            "finger", "finish", "fire", "firm", "first", "fiscal", "fish", "fitness", "flag", "flame",
+            "flash", "flat", "flavor", "flee", "fleet", "flesh", "flight", "float", "flock", "floor",
+            "flower", "fluid", "flush", "fly", "foam", "focus", "fog", "foil", "fold", "folk",
+            "follow", "food", "foot", "force", "forest", "forget", "fork", "fortune", "forum", "forward",
+            "fossil", "foster", "found", "fox", "fragile", "frame", "freedom", "fresh", "friend", "frog",
+            "front", "frost", "fruit", "fuel", "fun", "funny", "furnace", "future", "gadget", "gain",
+            "galaxy", "gallery", "game", "gap", "garage", "garbage", "garden", "garlic", "gas", "gate",
+            "gather", "gauge", "gaze", "general", "genius", "genre", "gentle", "genuine", "gesture", "ghost",
+            "giant", "gift", "giggle", "ginger", "giraffe", "girl", "give", "glad", "glance", "glare",
+            "glass", "glide", "glimpse", "globe", "gloom", "glory", "glove", "glow", "glue", "goal",
+            "goat", "gold", "golden", "good", "goose", "gorilla", "gospel", "gossip", "govern", "gown",
+            "grace", "grain", "grand", "grant", "grape", "grass", "gravity", "great", "green", "grid",
+            "grief", "grit", "grocery", "group", "grow", "grunt", "guard", "guess", "guide", "guilt",
+            "guitar", "gun", "gym", "habit", "habitat", "hair", "half", "hammer", "hamster", "hand",
+            "handle", "harbor", "hard", "harmony", "harvest", "hat", "have", "hawk", "hazard", "head",
+            "health", "heart", "heavy", "hedgehog", "height", "hello", "helmet", "help", "hen", "hero",
+            "hidden", "high", "hill", "hint", "hip", "hire", "history", "hobby", "hockey", "hold",
+            "hole", "holiday", "hollow", "home", "honey", "hood", "hope", "horizon", "horn", "horror",
+            "horse", "hospital", "host", "hotel", "hour", "hover", "hub", "huge", "human", "humble",
+            "humor", "hundred", "hungry", "hunt", "hurdle", "hurry", "hurt", "husband", "hybrid", "ice",
+            "icon", "idea", "identify", "idle", "ignore", "illness", "image", "imitate", "immense", "immune",
+            "impact", "impose", "improve", "impulse", "inch", "include", "income", "increase", "index", "indicate",
+            "indoor", "industry", "infant", "inflict", "inform", "inherit", "initial", "inject", "injury", "inmate",
+            "inner", "innocent", "input", "inquiry", "insane", "insect", "inside", "inspire", "install", "intact",
+            "interest", "into", "invest", "invite", "involve", "iron", "island", "isolate", "issue", "item",
+            "ivory", "jacket", "jaguar", "jar", "jazz", "jealous", "jeans", "jelly", "jewel", "job",
+            "join", "joke", "journey", "joy", "judge", "juice", "jump", "jungle", "junior", "junk",
+            "just", "kangaroo", "keen", "keep", "ketchup", "key", "kick", "kid", "kidney", "kind",
+            "kingdom", "kiss", "kit", "kitchen", "kite", "kitten", "kiwi", "knee", "knife", "knock",
+            "know", "lab", "label", "labor", "ladder", "lady", "lake", "lamp", "language", "laptop",
+            "large", "later", "latin", "laugh", "laundry", "lava", "law", "lawn", "lawsuit", "layer",
+            "lazy", "leader", "leaf", "learn", "leave", "lecture", "left", "leg", "legal", "legend",
+            "lemon", "lend", "length", "lens", "leopard", "lesson", "letter", "level", "liberty", "library",
+            "license", "life", "lift", "light", "like", "limb", "limit", "link", "lion", "liquid",
+            "list", "little", "live", "lizard", "load", "loan", "lobster", "local", "lock", "logic",
+            "lonely", "long", "loop", "lottery", "loud", "lounge", "love", "loyal", "lucky", "luggage",
+            "lumber", "lunar", "lunch", "luxury", "lyrics", "machine", "mad", "magic", "magnet", "maid",
+            "mail", "main", "major", "make", "mammal", "man", "manage", "mandate", "mango", "mansion",
+            "manual", "maple", "marble", "march", "margin", "marine", "market", "marriage", "mask", "mass",
+            "master", "match", "material", "math", "matrix", "matter", "maximum", "maze", "meadow", "mean",
+            "measure", "meat", "mechanic", "medal", "media", "melody", "melt", "member", "memory", "mention",
+            "menu", "mercy", "merge", "merit", "merry", "mesh", "message", "metal", "method", "middle",
+            "midnight", "milk", "million", "mimic", "mind", "minimum", "minor", "mint", "minute", "miracle",
+            "mirror", "misery", "miss", "mistake", "mix", "mixed", "mixture", "mobile", "model", "modify",
+            "module", "moment", "monitor", "monkey", "monster", "month", "moon", "moral", "more", "morning",
+            "mosquito", "mother", "motion", "motor", "mountain", "mouse", "move", "movie", "much", "muffin",
+            "mule", "multiply", "muscle", "museum", "mushroom", "music", "must", "mutual", "myself", "mystery",
+            "myth", "naive", "name", "napkin", "narrow", "nasty", "nation", "nature", "near", "neck",
+            "need", "negative", "neglect", "neither", "nephew", "nerve", "nest", "net", "network", "neutral",
+            "never", "news", "next", "nice", "night", "noble", "noise", "nominee", "noodle", "normal",
+            "north", "nose", "notable", "note", "nothing", "notice", "novel", "now", "nuclear", "number",
+            "nurse", "nut", "oak", "obey", "object", "oblige", "obscure", "observe", "obtain", "obvious",
+            "occur", "ocean", "october", "odor", "off", "offer", "office", "often", "oil", "okay",
+            "old", "olive", "olympic", "omit", "once", "one", "onion", "online", "only", "open",
+            "opera", "opinion", "oppose", "option", "orange", "orbit", "orchard", "order", "ordinary", "organ",
+            "orient", "original", "orphan", "ostrich", "other", "outdoor", "outer", "output", "outside", "oval",
+            "oven", "over", "own", "owner", "oxygen", "oyster", "ozone", "pack", "packet", "page",
+            "paid", "pain", "paint", "pair", "palace", "palm", "panda", "panel", "panic", "panther",
+            "paper", "parade", "parent", "park", "parrot", "party", "pass", "patch", "path", "patient",
+            "patrol", "pattern", "pause", "pave", "payment", "peace", "peach", "peacock", "peak", "peanut",
+            "pear", "peasant", "pelican", "pen", "penalty", "pencil", "people", "pepper", "perfect", "permit",
+            "person", "pet", "phone", "photo", "phrase", "physical", "piano", "picnic", "picture", "piece",
+            "pig", "pigeon", "pill", "pilot", "pin", "pine", "pink", "pipe", "pistol", "pitch",
+            "pizza", "place", "planet", "plastic", "plate", "play", "please", "pledge", "pluck", "plug",
+            "plunge", "poem", "poet", "point", "polar", "pole", "police", "pond", "pony", "pool",
+            "popular", "portion", "position", "possible", "post", "potato", "pottery", "poverty", "powder", "power",
+            "practice", "praise", "predict", "prefer", "prepare", "present", "pretty", "prevent", "price", "pride",
+            "primary", "print", "priority", "prison", "private", "prize", "problem", "process", "produce", "profit",
+            "program", "project", "promote", "proof", "property", "prosper", "protect", "proud", "provide", "public",
+            "pudding", "pull", "pulp", "pulse", "pumpkin", "punch", "pupil", "puppy", "purchase", "purity",
+            "purpose", "purse", "push", "puzzle", "pyramid", "quality", "quantum", "quarter", "question", "quick",
+            "quit", "quiz", "quote", "rabbit", "raccoon", "race", "rack", "radar", "radio", "rail",
+            "rain", "raise", "rally", "ramp", "ranch", "random", "range", "rapid", "rare", "rate",
+            "rather", "raven", "raw", "razor", "ready", "real", "reason", "rebel", "rebuild", "recall",
+            "receive", "recipe", "record", "recycle", "reduce", "reflect", "reform", "refuse", "region", "regret",
+            "regular", "reject", "relax", "release", "relief", "rely", "remain", "remember", "remind", "remove",
+            "render", "renew", "rent", "reopen", "repair", "repeat", "replace", "report", "require", "rescue",
+            "resemble", "resist", "resource", "response", "result", "retire", "retreat", "return", "reunion", "reveal",
+            "review", "reward", "rhythm", "rib", "ribbon", "rice", "rich", "ride", "ridge", "rifle",
+            "right", "rigid", "ring", "riot", "ripple", "risk", "ritual", "rival", "river", "road",
+            "roast", "robot", "robust", "rocket", "romance", "roof", "rookie", "room", "rose", "rotate",
+            "rough", "round", "route", "royal", "rubber", "ruby", "rug", "rule", "run", "runway",
+            "rural", "sad", "saddle", "sadness", "safe", "sail", "salad", "salmon", "salon", "salt",
+            "salute", "same", "sample", "sand", "satisfy", "sauce", "sausage", "save", "say", "scale",
+            "scan", "scare", "scatter", "scene", "scheme", "school", "science", "scissors", "scooter", "scope",
+            "score", "scout", "scrap", "scream", "screen", "script", "scrub", "sea", "search", "season",
+            "seat", "second", "secret", "section", "security", "seed", "seek", "segment", "select", "sell",
+            "seminar", "senior", "sense", "sentence", "series", "service", "session", "settle", "setup", "seven",
+            "shadow", "shaft", "shallow", "share", "shed", "shell", "sheriff", "shield", "shift", "shine",
+            "ship", "shiver", "shock", "shoe", "shoot", "shop", "short", "shoulder", "shove", "shrimp",
+            "shrug", "shuffle", "shy", "sibling", "sick", "side", "siege", "sight", "sign", "silent",
+            "silk", "silly", "silver", "similar", "simple", "since", "sing", "siren", "sister", "situate",
+            "six", "size", "skate", "sketch", "ski", "skill", "skin", "skirt", "skull", "slab",
+            "slam", "sleep", "slender", "slice", "slide", "slight", "slim", "slogan", "slot", "slow",
+            "slush", "small", "smart", "smile", "smoke", "smooth", "snack", "snake", "snap", "sniff",
+            "snow", "soap", "soccer", "social", "sock", "soda", "soft", "solar", "soldier", "solid",
+            "solution", "solve", "someone", "song", "soon", "sorry", "sort", "soul", "sound", "soup",
+            "source", "south", "space", "spare", "spatial", "spawn", "speak", "special", "speed", "spell",
+            "spend", "sphere", "spice", "spider", "spike", "spin", "spirit", "split", "spoil", "sponsor",
+            "spoon", "sport", "spot", "spray", "spread", "spring", "spy", "square", "squeeze", "squirrel",
+            "stable", "stadium", "staff", "stage", "stairs", "stamp", "stand", "start", "state", "station",
+            "stay", "steak", "steel", "stem", "step", "stereo", "stick", "still", "sting", "stock",
+            "stomach", "stone", "stool", "story", "stove", "strategy", "street", "strike", "strong", "struggle",
+            "student", "stuff", "stumble", "style", "subject", "submit", "subway", "success", "such", "sudden",
+            "suffer", "sugar", "suggest", "suit", "summer", "sun", "sunny", "sunset", "super", "supply",
+            "supreme", "sure", "surface", "surge", "surprise", "surround", "survey", "suspect", "sustain", "swallow",
+            "swamp", "swap", "swarm", "swear", "sweet", "swift", "swim", "swing", "switch", "sword",
+            "symbol", "symptom", "syrup", "system", "table", "tackle", "tag", "tail", "talent", "talk",
+            "tank", "tape", "target", "task", "taste", "tattoo", "taxi", "teach", "team", "tell",
+            "ten", "tenant", "tennis", "tent", "term", "test", "text", "thank", "theme", "theory",
+            "there", "they", "thing", "this", "thought", "three", "thrive", "throw", "thumb", "thunder",
+            "ticket", "tide", "tiger", "tilt", "timber", "time", "tiny", "tip", "tired", "tissue",
+            "title", "toast", "tobacco", "today", "toddler", "toe", "together", "toilet", "token", "tomato",
+            "tomorrow", "tone", "tongue", "tonight", "tool", "tooth", "top", "topic", "topple", "torch",
+            "tornado", "tortoise", "toss", "total", "tourist", "toward", "tower", "town", "toy", "track",
+            "trade", "traffic", "train", "transfer", "trap", "trash", "travel", "tray", "treat", "tree",
+            "trend", "trial", "tribe", "trick", "trigger", "trim", "trip", "trophy", "trouble", "truck",
+            "true", "truly", "trumpet", "trust", "truth", "try", "tube", "tuition", "tumble", "tuna",
+            "tunnel", "turkey", "turn", "turtle", "twelve", "twenty", "twice", "twin", "twist", "two",
+            "type", "typical", "ugly", "umbrella", "unable", "unaware", "uncle", "uncover", "under", "undo",
+            "unfair", "unfold", "unhappy", "uniform", "unique", "unit", "universe", "unknown", "unlock", "until",
+            "unusual", "unveil", "update", "upgrade", "uphold", "upon", "upper", "upset", "urban", "urge",
+            "usage", "use", "used", "useful", "useless", "usual", "utility", "vacant", "vacuum", "vague",
+            "valid", "valley", "valve", "van", "vanish", "vapor", "various", "vast", "vault", "vector",
+            "vegetable", "vehicle", "velvet", "vendor", "venture", "venue", "verb", "verify", "version", "very",
+            "vessel", "veteran", "viable", "vibrant", "vicious", "victory", "video", "view", "village", "vintage",
+            "violin", "virtual", "virus", "visa", "visit", "visual", "vital", "vivid", "vocal", "voice",
+            "void", "volcano", "volume", "vote", "voyage", "wage", "wagon", "wait", "walk", "wall",
+            "walnut", "want", "warfare", "warm", "warrior", "wash", "wasp", "waste", "water", "wave",
+            "way", "wealth", "weapon", "wear", "weasel", "weather", "web", "wedding", "week", "weird",
+            "welcome", "west", "wet", "whale", "what", "wheat", "wheel", "when", "where", "whip",
+            "whisper", "wide", "width", "wife", "wild", "will", "win", "window", "wine", "wing",
+            "wink", "winner", "winter", "wire", "wisdom", "wise", "wish", "witness", "wolf", "woman",
+            "wonder", "wood", "wool", "word", "work", "world", "worry", "worth", "wrap", "wreck",
+            "wrestle", "wrist", "write", "wrong", "yard", "year", "yellow", "yield", "young", "youth",
+            "zebra", "zero", "zone", "zoo"
+        ];
+
+        let currentMode = "password";
+        let lastGenerated = [];
+
+        // Tab Switching
+        $$("#modeTabs .tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                $$("#modeTabs .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentMode = btn.dataset.mode;
+                $("#panelPassword").style.display = currentMode === "password" ? "block" : "none";
+                $("#panelPassphrase").style.display = currentMode === "passphrase" ? "block" : "none";
+                $("#panelPin").style.display = currentMode === "pin" ? "block" : "none";
+                generate();
+            });
+        });
+
+        // Sliders binding
+        $("#pwdLength").oninput = (e) => { $("#pwdLengthVal").textContent = e.target.value; generate(); };
+        $("#passWords").oninput = (e) => { $("#passWordsVal").textContent = e.target.value; generate(); };
+        $("#pinLength").oninput = (e) => { $("#pinLengthVal").textContent = e.target.value; generate(); };
+        $("#bulkCount").oninput = (e) => { $("#bulkCountVal").textContent = e.target.value; generateBulk(); };
+
+        // Checkboxes & Selects binding
+        $$("input[type=checkbox], select").forEach(el => {
+            el.onchange = () => generate();
+        });
+
+        // Random Password Generation
+        function generatePassword() {
+            const len = parseInt($("#pwdLength").value, 10);
+            let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let lower = "abcdefghijklmnopqrstuvwxyz";
+            let digits = "0123456789";
+            let symbols = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+            if ($("#chkNoSimilar").checked) {
+                upper = upper.replace(/[IO]/g, "");
+                lower = lower.replace(/[ilo]/g, "");
+                digits = digits.replace(/[01]/g, "");
+            }
+            if ($("#chkNoAmbiguous").checked) {
+                symbols = symbols.replace(/[{}\[\]()\/'"`~,;:.<>\\]/g, "");
+            }
+
+            let pool = "";
+            let guaranteed = [];
+
+            if ($("#chkUpper").checked && upper) { pool += upper; guaranteed.push(upper[randomInt(0, upper.length - 1)]); }
+            if ($("#chkLower").checked && lower) { pool += lower; guaranteed.push(lower[randomInt(0, lower.length - 1)]); }
+            if ($("#chkDigits").checked && digits) { pool += digits; guaranteed.push(digits[randomInt(0, digits.length - 1)]); }
+            if ($("#chkSymbols").checked && symbols) { pool += symbols; guaranteed.push(symbols[randomInt(0, symbols.length - 1)]); }
+
+            if (!pool) {
+                pool = lower;
+                $("#chkLower").checked = true;
+            }
+
+            const chars = [...guaranteed];
+            while (chars.length < len) {
+                chars.push(pool[randomInt(0, pool.length - 1)]);
+            }
+
+            // Shuffle array using Fisher-Yates
+            for (let i = chars.length - 1; i > 0; i--) {
+                const j = randomInt(0, i);
+                [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+
+            const result = chars.join("");
+            const entropy = Math.round(len * Math.log2(pool.length));
+            return { text: result, entropy, poolSize: pool.length };
+        }
+
+        // Passphrase Generation
+        function generatePassphrase() {
+            const count = parseInt($("#passWords").value, 10);
+            const sep = $("#passSep").value;
+            const cap = $("#passCapitalize").value;
+            const withNumber = $("#chkPassNumber").checked;
+
+            const words = [];
+            for (let i = 0; i < count; i++) {
+                let w = WORDLIST[randomInt(0, WORDLIST.length - 1)];
+                if (cap === "title") w = w.charAt(0).toUpperCase() + w.slice(1);
+                else if (cap === "upper") w = w.toUpperCase();
+                else w = w.toLowerCase();
+                words.push(w);
+            }
+
+            if (withNumber) {
+                const num = randomInt(10, 99);
+                const pos = randomInt(0, words.length - 1);
+                words[pos] += num;
+            }
+
+            const result = words.join(sep);
+            const entropy = Math.round(count * Math.log2(WORDLIST.length) + (withNumber ? Math.log2(90) : 0));
+            return { text: result, entropy, poolSize: WORDLIST.length };
+        }
+
+        // PIN Generation
+        function generatePin() {
+            const len = parseInt($("#pinLength").value, 10);
+            let s = "";
+            for (let i = 0; i < len; i++) {
+                s += randomInt(0, 9);
+            }
+            const entropy = Math.round(len * Math.log2(10));
+            return { text: s, entropy, poolSize: 10 };
+        }
+
+        // Entropy & Strength calculation
+        function calculateStrength(entropy, len) {
+            let label = "Very Weak";
+            let color = "var(--err)";
+            let percent = Math.min(100, Math.max(10, (entropy / 100) * 100));
+            let crackTime = "Instant";
+
+            if (entropy < 28) {
+                label = "Very Weak";
+                color = "var(--err)";
+                crackTime = "Instant (< 1 sec)";
+            } else if (entropy < 45) {
+                label = "Weak";
+                color = "var(--warn)";
+                crackTime = "A few minutes";
+            } else if (entropy < 65) {
+                label = "Moderate";
+                color = "#facc15";
+                crackTime = "Several months";
+            } else if (entropy < 85) {
+                label = "Strong";
+                color = "var(--ok)";
+                crackTime = "Centuries";
+            } else {
+                label = "Unbreakable";
+                color = "var(--brand-2)";
+                crackTime = "Millions of years";
+            }
+
+            return { label, color, percent, crackTime };
+        }
+
+        function generate() {
+            let res;
+            if (currentMode === "password") res = generatePassword();
+            else if (currentMode === "passphrase") res = generatePassphrase();
+            else res = generatePin();
+
+            $("#primaryOutput").textContent = res.text;
+
+            const str = calculateStrength(res.entropy, res.text.length);
+            $("#meterFill").style.width = str.percent + "%";
+            $("#meterFill").style.backgroundColor = str.color;
+            $("#meterText").textContent = str.label;
+            $("#meterText").style.color = str.color;
+            $("#entropyText").textContent = res.entropy + " bits";
+            $("#crackTime").textContent = "Crack time: " + str.crackTime;
+
+            generateBulk();
+        }
+
+        function generateBulk() {
+            const count = parseInt($("#bulkCount").value, 10);
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                let item;
+                if (currentMode === "password") item = generatePassword().text;
+                else if (currentMode === "passphrase") item = generatePassphrase().text;
+                else item = generatePin().text;
+                list.push(item);
+            }
+            lastGenerated = list;
+
+            const container = $("#bulkList");
+            container.innerHTML = "";
+            list.forEach(p => {
+                const row = document.createElement("div");
+                row.className = "bulk-row";
+                row.innerHTML = `
+                    <span class="bulk-val">${DT.escapeHtml(p)}</span>
+                    <button class="btn btn-secondary btn-sm" style="padding:4px 8px;">Copy</button>
+                `;
+                row.querySelector("button").onclick = () => copyText(p);
+                container.appendChild(row);
+            });
+        }
+
+        // Actions
+        $("#btnRefresh").onclick = generate;
+        $("#btnCopy").onclick = () => copyText($("#primaryOutput").textContent);
+        $("#btnBulkGen").onclick = generateBulk;
+        $("#btnBulkCopy").onclick = () => copyText(lastGenerated.join("\n"), "Copied " + lastGenerated.length + " passwords!");
+        $("#btnBulkDownload").onclick = () => downloadFile(lastGenerated.join("\n"), "passwords.txt");
+
+        // Keyboard Shortcuts: Space / Enter to regenerate
+        document.addEventListener("keydown", (e) => {
+            if ((e.code === "Space" || e.code === "Enter") && e.target.tagName !== "INPUT" && e.target.tagName !== "SELECT" && e.target.tagName !== "TEXTAREA") {
+                e.preventDefault();
+                generate();
+            }
+        });
+
+        // Initialize
+        generate();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 &amp; URL Encoder / Decoder — Dev Tools</title>
+    <meta name="description" content="Encode &amp; decode Base64 text, files to Data URI, URL encoding, and HTML entities in your browser with full UTF-8 support.">
+    <link rel="canonical" href="https://antare74.github.io/tools/base64-converter/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <style>
+        .converter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 768px) { .converter-grid { grid-template-columns: 1fr; } }
+        .dropzone-box {
+            border: 2px dashed var(--border); border-radius: 12px; padding: 24px;
+            text-align: center; background: var(--surface-2); cursor: pointer; transition: all .15s;
+        }
+        .dropzone-box:hover { border-color: var(--brand-1); background: var(--surface-3); }
+        .preview-img { max-height: 180px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; }
+    </style>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Conversion</div>
+            <h1>Base64 &amp; <span class="gradient-text">Encoders</span></h1>
+            <p>Encode and decode Base64 text, binary files to Data URIs, URL strings, and HTML entities. Fully UTF-8 compliant.</p>
+        </div>
+
+        <div class="tabs" id="convTabs">
+            <button class="tab-btn active" data-tab="text">Base64 Text</button>
+            <button class="tab-btn" data-tab="file">File to Base64 (Data URI)</button>
+            <button class="tab-btn" data-tab="url">URL &amp; HTML Entity</button>
+        </div>
+
+        <!-- BASE64 TEXT TAB -->
+        <div id="tabText">
+            <div class="converter-grid">
+                <div class="panel">
+                    <h3>
+                        <span>Plain Text (UTF-8)</span>
+                        <button class="btn btn-secondary btn-sm" id="btnTextClear">Clear</button>
+                    </h3>
+                    <textarea id="textPlain" placeholder="Type or paste plain text here...">Hello, World! 🚀</textarea>
+                </div>
+                <div class="panel">
+                    <h3>
+                        <span>Base64 Output</span>
+                        <button class="btn btn-primary btn-sm" id="btnB64Copy">Copy</button>
+                    </h3>
+                    <textarea id="textB64" placeholder="Base64 encoded string..."></textarea>
+                </div>
+            </div>
+            <div class="actions-row" style="justify-content: center; margin-top: 0;">
+                <button class="btn btn-primary" id="btnEncodeText">Encode →</button>
+                <button class="btn btn-secondary" id="btnDecodeText">← Decode</button>
+                <label class="check-item" style="padding:6px 12px; margin:0;">
+                    <input type="checkbox" id="chkAutoConvert" checked>
+                    <span>Live Auto-Convert</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- FILE TO BASE64 TAB -->
+        <div id="tabFile" style="display:none;">
+            <div class="panel">
+                <div class="dropzone-box" id="fileDropzone">
+                    <input type="file" id="fileInput" style="display:none;">
+                    <div style="font-size: 2rem; margin-bottom: 6px;">🖼️</div>
+                    <p><strong>Click to choose any file</strong> or drag &amp; drop here</p>
+                    <span style="font-size: .8rem; color: var(--text-faint);">Images, SVGs, Audio, PDFs (Max 10MB recommended)</span>
+                </div>
+            </div>
+
+            <div class="panel" id="fileResultPanel" style="display:none;">
+                <h3>
+                    <span id="fileResultTitle">Data URI</span>
+                    <div class="output-actions">
+                        <button class="btn btn-secondary btn-sm" id="btnCopyImgTag">Copy &lt;img&gt; tag</button>
+                        <button class="btn btn-secondary btn-sm" id="btnCopyCssBg">Copy CSS url()</button>
+                        <button class="btn btn-primary btn-sm" id="btnCopyDataUri">Copy Data URI</button>
+                    </div>
+                </h3>
+                <div id="filePreviewBox" style="text-align:center; margin-bottom:14px;"></div>
+                <textarea id="fileDataUri" style="min-height:160px;" readonly></textarea>
+            </div>
+        </div>
+
+        <!-- URL & HTML ENTITY TAB -->
+        <div id="tabUrl" style="display:none;">
+            <div class="converter-grid">
+                <div class="panel">
+                    <h3>
+                        <span>Input</span>
+                        <div class="tabs" style="margin-bottom:0; padding:2px;">
+                            <button class="tab-btn active" id="modeUrl" style="padding:4px 10px; font-size:.8rem;">URL</button>
+                            <button class="tab-btn" id="modeHtml" style="padding:4px 10px; font-size:.8rem;">HTML Entity</button>
+                        </div>
+                    </h3>
+                    <textarea id="urlInput" placeholder="Input string to encode or decode...">https://example.com/search?q=hello world & category=tech</textarea>
+                </div>
+                <div class="panel">
+                    <h3>
+                        <span>Result</span>
+                        <button class="btn btn-primary btn-sm" id="btnUrlCopy">Copy</button>
+                    </h3>
+                    <textarea id="urlOutput" readonly></textarea>
+                </div>
+            </div>
+            <div class="actions-row" style="justify-content: center; margin-top: 0;">
+                <button class="btn btn-primary" id="btnUrlEncode">Encode →</button>
+                <button class="btn btn-secondary" id="btnUrlDecode">← Decode</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("Base64 & Encoders");
+        const { $, $$, copyText, toast } = DT;
+
+        let activeTab = "text";
+        let subMode = "url";
+
+        // Tab Switching
+        $$("#convTabs .tab-btn").forEach(b => {
+            b.onclick = () => {
+                $$("#convTabs .tab-btn").forEach(btn => btn.classList.remove("active"));
+                b.classList.add("active");
+                activeTab = b.dataset.tab;
+                $("#tabText").style.display = activeTab === "text" ? "block" : "none";
+                $("#tabFile").style.display = activeTab === "file" ? "block" : "none";
+                $("#tabUrl").style.display = activeTab === "url" ? "block" : "none";
+            };
+        });
+
+        // Robust UTF-8 Base64 Helpers
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(b64) {
+            const binary = atob(b64.trim());
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function encodeText() {
+            const plain = $("#textPlain").value;
+            try {
+                $("#textB64").value = utf8ToBase64(plain);
+            } catch (e) {
+                $("#textB64").value = "Error encoding string";
+            }
+        }
+
+        function decodeText() {
+            const b64 = $("#textB64").value;
+            try {
+                $("#textPlain").value = base64ToUtf8(b64);
+            } catch (e) {
+                toast("Invalid Base64 string", true);
+            }
+        }
+
+        $("#textPlain").oninput = () => { if ($("#chkAutoConvert").checked) encodeText(); };
+        $("#textB64").oninput = () => {
+            if ($("#chkAutoConvert").checked) {
+                try {
+                    $("#textPlain").value = base64ToUtf8($("#textB64").value);
+                } catch (e) {}
+            }
+        };
+        $("#btnEncodeText").onclick = encodeText;
+        $("#btnDecodeText").onclick = decodeText;
+        $("#btnTextClear").onclick = () => { $("#textPlain").value = ""; $("#textB64").value = ""; };
+        $("#btnB64Copy").onclick = () => copyText($("#textB64").value);
+
+        // File to Data URI
+        const dz = $("#fileDropzone");
+        const fi = $("#fileInput");
+        dz.onclick = () => fi.click();
+        fi.onchange = (e) => handleFile(e.target.files[0]);
+
+        dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+        dz.ondragleave = () => dz.classList.remove("drag");
+        dz.ondrop = (e) => {
+            e.preventDefault();
+            dz.classList.remove("drag");
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        };
+
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUri = e.target.result;
+                $("#fileDataUri").value = dataUri;
+                $("#fileResultPanel").style.display = "block";
+                $("#fileResultTitle").textContent = `${file.name} (${DT.formatBytes(file.size)})`;
+
+                const preview = $("#filePreviewBox");
+                preview.innerHTML = "";
+                if (file.type.startsWith("image/")) {
+                    const img = document.createElement("img");
+                    img.src = dataUri;
+                    img.className = "preview-img";
+                    preview.appendChild(img);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $("#btnCopyDataUri").onclick = () => copyText($("#fileDataUri").value);
+        $("#btnCopyImgTag").onclick = () => copyText(`<img src="${$("#fileDataUri").value}" alt="Embedded Image" />`);
+        $("#btnCopyCssBg").onclick = () => copyText(`background-image: url("${$("#fileDataUri").value}");`);
+
+        // URL & HTML Entity
+        $("#modeUrl").onclick = () => {
+            $("#modeUrl").classList.add("active");
+            $("#modeHtml").classList.remove("active");
+            subMode = "url";
+            runUrlConversion(true);
+        };
+        $("#modeHtml").onclick = () => {
+            $("#modeHtml").classList.add("active");
+            $("#modeUrl").classList.remove("active");
+            subMode = "html";
+            runUrlConversion(true);
+        };
+
+        function htmlEncode(str) {
+            return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+        function htmlDecode(str) {
+            const doc = new DOMParser().parseFromString(str, "text/html");
+            return doc.documentElement.textContent;
+        }
+
+        function runUrlConversion(isEncode) {
+            const val = $("#urlInput").value;
+            if (subMode === "url") {
+                try {
+                    $("#urlOutput").value = isEncode ? encodeURIComponent(val) : decodeURIComponent(val);
+                } catch (e) {
+                    $("#urlOutput").value = "URI Malformed error";
+                }
+            } else {
+                $("#urlOutput").value = isEncode ? htmlEncode(val) : htmlDecode(val);
+            }
+        }
+
+        $("#btnUrlEncode").onclick = () => runUrlConversion(true);
+        $("#btnUrlDecode").onclick = () => runUrlConversion(false);
+        $("#urlInput").oninput = () => runUrlConversion(true);
+        $("#btnUrlCopy").onclick = () => copyText($("#urlOutput").value);
+
+        encodeText();
+        runUrlConversion(true);
+    </script>
+</body>
+
+</html>

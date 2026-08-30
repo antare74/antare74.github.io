@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter, Validator &amp; Minifier — Dev Tools</title>
+    <meta name="description" content="Format, beautify, validate, sort keys, minify, and inspect JSON in real-time. 100% in-browser with error diagnostics.">
+    <link rel="canonical" href="https://antare74.github.io/tools/json-formatter/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <style>
+        .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 820px) { .editor-grid { grid-template-columns: 1fr; } }
+        .tree-node { font-family: var(--font-mono); font-size: .84rem; line-height: 1.6; }
+        .tree-key { color: var(--brand-2); }
+        .tree-str { color: var(--ok); }
+        .tree-num { color: #f59e0b; }
+        .tree-bool { color: #ec4899; }
+        .tree-null { color: var(--text-faint); }
+    </style>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Data Formats</div>
+            <h1>JSON Formatter &amp; <span class="gradient-text">Validator</span></h1>
+            <p>Beautify, validate syntax, minify, sort keys, and inspect JSON trees in real-time.</p>
+        </div>
+
+        <div class="actions-row" style="margin-top:0; margin-bottom:16px;">
+            <button class="btn btn-primary btn-sm" id="btnFormat">Format / Beautify</button>
+            <button class="btn btn-secondary btn-sm" id="btnMinify">Minify</button>
+            <button class="btn btn-secondary btn-sm" id="btnSort">Sort Keys A-Z</button>
+            <button class="btn btn-secondary btn-sm" id="btnFix">Auto-Fix Syntax</button>
+            <button class="btn btn-secondary btn-sm" id="btnSample">Load Sample</button>
+            <button class="btn btn-secondary btn-sm" id="btnClear">Clear</button>
+        </div>
+
+        <div class="editor-grid">
+            <!-- Left: Input -->
+            <div class="panel">
+                <h3>
+                    <span>JSON Input</span>
+                    <span class="badge" id="statusBadge">Ready</span>
+                </h3>
+                <textarea id="jsonInput" placeholder="Paste your raw JSON here..." style="min-height:380px;"></textarea>
+                <div id="errorMsg" class="badge badge-err" style="display:none; width:100%; margin-top:10px; padding:8px 12px; font-size:.82rem; white-space:pre-wrap;"></div>
+            </div>
+
+            <!-- Right: Formatted / Tree Output -->
+            <div class="panel">
+                <h3>
+                    <span>Output</span>
+                    <div class="output-actions">
+                        <select id="indentChoice" style="padding:4px 8px; font-size:.8rem; width:auto;">
+                            <option value="2" selected>2 Spaces</option>
+                            <option value="4">4 Spaces</option>
+                            <option value="tab">Tabs</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" id="btnCopy">Copy</button>
+                        <button class="btn btn-secondary btn-sm" id="btnDownload">Download</button>
+                    </div>
+                </h3>
+                <textarea id="jsonOutput" style="min-height:380px;" readonly></textarea>
+            </div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("JSON Formatter");
+        const { $, $$, copyText, downloadFile, toast } = DT;
+
+        const SAMPLE = {
+            "name": "antare74",
+            "full_name": "Aris Wahyudiyanto",
+            "role": "Full-Stack Developer",
+            "skills": ["Laravel", "Go", "Vue.js", "Docker", "REST API"],
+            "stats": {
+                "repos": 35,
+                "stars": 19,
+                "available_for_work": true
+            },
+            "projects": [
+                { "name": "response-formatter", "type": "package", "packagist": true },
+                { "name": "PDF Tools", "type": "web app", "tools_count": 15 },
+                { "name": "Dev Tools", "type": "web app", "tools_count": 8 }
+            ]
+        };
+
+        function getIndent() {
+            const v = $("#indentChoice").value;
+            if (v === "tab") return "\t";
+            return parseInt(v, 10) || 2;
+        }
+
+        function sortObjectKeys(obj) {
+            if (Array.isArray(obj)) return obj.map(sortObjectKeys);
+            if (obj !== null && typeof obj === "object") {
+                return Object.keys(obj).sort().reduce((acc, key) => {
+                    acc[key] = sortObjectKeys(obj[key]);
+                    return acc;
+                }, {});
+            }
+            return obj;
+        }
+
+        function formatJson(sortKeys = false) {
+            const raw = $("#jsonInput").value.trim();
+            const errEl = $("#errorMsg");
+            const badge = $("#statusBadge");
+
+            if (!raw) {
+                $("#jsonOutput").value = "";
+                errEl.style.display = "none";
+                badge.className = "badge";
+                badge.textContent = "Ready";
+                return;
+            }
+
+            try {
+                let parsed = JSON.parse(raw);
+                if (sortKeys) parsed = sortObjectKeys(parsed);
+
+                const formatted = JSON.stringify(parsed, null, getIndent());
+                $("#jsonOutput").value = formatted;
+
+                errEl.style.display = "none";
+                badge.className = "badge badge-ok";
+                badge.textContent = "Valid JSON ✓";
+            } catch (err) {
+                errEl.style.display = "block";
+                errEl.textContent = "⚠️ " + err.message;
+                badge.className = "badge badge-err";
+                badge.textContent = "Invalid Syntax";
+            }
+        }
+
+        function minifyJson() {
+            const raw = $("#jsonInput").value.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                $("#jsonOutput").value = JSON.stringify(parsed);
+                $("#statusBadge").className = "badge badge-ok";
+                $("#statusBadge").textContent = "Minified ✓";
+                $("#errorMsg").style.display = "none";
+            } catch (err) {
+                $("#errorMsg").style.display = "block";
+                $("#errorMsg").textContent = "Cannot minify: " + err.message;
+            }
+        }
+
+        function autoFixJson() {
+            let raw = $("#jsonInput").value;
+            // Replace single quotes with double quotes
+            raw = raw.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"');
+            // Remove trailing commas in objects and arrays
+            raw = raw.replace(/,(\s*[\]}])/g, "$1");
+            // Wrap unquoted keys in double quotes
+            raw = raw.replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":');
+
+            $("#jsonInput").value = raw;
+            formatJson();
+            toast("Attempted auto-repairing JSON syntax");
+        }
+
+        // Bindings
+        $("#jsonInput").oninput = () => formatJson();
+        $("#indentChoice").onchange = () => formatJson();
+        $("#btnFormat").onclick = () => formatJson();
+        $("#btnMinify").onclick = minifyJson;
+        $("#btnSort").onclick = () => formatJson(true);
+        $("#btnFix").onclick = autoFixJson;
+        $("#btnSample").onclick = () => {
+            $("#jsonInput").value = JSON.stringify(SAMPLE, null, 2);
+            formatJson();
+        };
+        $("#btnClear").onclick = () => {
+            $("#jsonInput").value = "";
+            $("#jsonOutput").value = "";
+            $("#errorMsg").style.display = "none";
+            $("#statusBadge").className = "badge";
+            $("#statusBadge").textContent = "Ready";
+        };
+        $("#btnCopy").onclick = () => copyText($("#jsonOutput").value);
+        $("#btnDownload").onclick = () => downloadFile($("#jsonOutput").value || $("#jsonInput").value, "data.json", "application/json");
+
+        // Initial sample
+        $("#jsonInput").value = JSON.stringify(SAMPLE, null, 2);
+        formatJson();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Tools — Browser-based utilities for developers</title>
+    <meta name="description"
+        content="Free client-side developer tools by Aris Wahyudiyanto: Password generator, UUID/GUID generator, QR Code generator, Hash & Checksum, Base64 converter, JSON formatter, Lorem Ipsum & mock data generator, and API token generator.">
+    <meta name="theme-color" content="#0a0a0c">
+    <link rel="canonical" href="https://antare74.github.io/tools/">
+    <meta property="og:title" content="Dev Tools — Fast, Private, In-Browser Utilities">
+    <meta property="og:description"
+        content="Password generator, UUID, QR Code, Hash, JSON formatter, Base64 converter, and more. 100% client-side.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://antare74.github.io/tools/">
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='13' font-family='monospace' fill='white' text-anchor='middle'%3EDT%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="assets/css/dev-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap">
+        <section class="dt-hero">
+            <div class="kicker">antare74 · web tools</div>
+            <h1><span class="gradient-text">Developer Tools</span></h1>
+            <p>
+                A suite of everyday utilities and generators built for developers. Fast, private, and running
+                100% on your device — no backend, zero data leaves your browser.
+            </p>
+        </section>
+
+        <!-- Group 1: Security & Identifiers -->
+        <div class="group-label">Security &amp; Identifiers</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="password-generator/">
+                <span class="ic">🔐</span>
+                <span class="badge">Security</span>
+                <h3>Password Generator</h3>
+                <p>Generate cryptographically secure passwords, readable passphrases, and PINs with entropy meters.</p>
+            </a>
+            <a class="tool-card" href="uuid-generator/">
+                <span class="ic">🆔</span>
+                <span class="badge">RFC 4122 / 9562</span>
+                <h3>UUID / GUID Generator</h3>
+                <p>Generate random UUID v4, time-ordered UUID v7, v1, and decode timestamps from existing UUIDs.</p>
+            </a>
+            <a class="tool-card" href="token-generator/">
+                <span class="ic">🪙</span>
+                <span class="badge">Auth &amp; API</span>
+                <h3>Token &amp; Secret Key</h3>
+                <p>Generate cryptographically strong API keys, Hex secrets, Base64URL tokens, NanoID, and ULIDs.</p>
+            </a>
+            <a class="tool-card" href="hash-generator/">
+                <span class="ic">⚡</span>
+                <span class="badge">Crypto</span>
+                <h3>Hash &amp; Checksum</h3>
+                <p>Compute and verify MD5, SHA-1, SHA-256, SHA-512, CRC32, and HMAC signatures for text and files.</p>
+            </a>
+        </div>
+
+        <!-- Group 2: Data & Conversion -->
+        <div class="group-label">Data &amp; Formats</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="json-formatter/">
+                <span class="ic">🧩</span>
+                <span class="badge">JSON</span>
+                <h3>JSON Formatter &amp; Validator</h3>
+                <p>Beautify, validate syntax with error diagnostics, minify, and sort object keys in real-time.</p>
+            </a>
+            <a class="tool-card" href="base64-converter/">
+                <span class="ic">🔄</span>
+                <span class="badge">Encoding</span>
+                <h3>Base64 &amp; Encoders</h3>
+                <p>Encode &amp; decode UTF-8 Base64 strings, convert binary files to Data URIs, URL encode, and HTML entities.</p>
+            </a>
+            <a class="tool-card" href="lorem-generator/">
+                <span class="ic">📄</span>
+                <span class="badge">Content</span>
+                <h3>Lorem Ipsum &amp; Mock Data</h3>
+                <p>Generate customizable placeholder text and realistic test user records in JSON, CSV, or SQL format.</p>
+            </a>
+            <a class="tool-card" href="qr-generator/">
+                <span class="ic">📱</span>
+                <span class="badge">Visual</span>
+                <h3>QR Code Generator</h3>
+                <p>Generate customized QR codes for URLs, WiFi credentials, WhatsApp chats, vCards, and text with instant download.</p>
+            </a>
+        </div>
+
+        <!-- Suite Cross-link Banner -->
+        <div class="panel" style="margin-top: 14px; background: var(--surface-2); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+            <div>
+                <h3 style="margin-bottom: 4px;">Looking for PDF Utilities?</h3>
+                <p style="color: var(--text-dim); font-size: .9rem;">Check out the 15-tool browser-based PDF suite: merge, split, compress, sign, watermark &amp; convert.</p>
+            </div>
+            <a href="../pdf-viewer/" class="btn btn-primary btn-sm">Explore PDF Tools →</a>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · <a href="../">← Back to Portfolio</a> · <a href="https://github.com/antare74" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+
+    <script src="assets/js/dev-tools.js"></script>
+    <script>DT.mountHeader();</script>
+</body>
+
+</html>

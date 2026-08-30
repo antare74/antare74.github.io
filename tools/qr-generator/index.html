@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator — Dev Tools</title>
+    <meta name="description" content="Free browser-based QR Code Generator. Create custom QR codes for URLs, WiFi, WhatsApp, Contact vCards, Emails, and Text.">
+    <link rel="canonical" href="https://antare74.github.io/tools/qr-generator/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <style>
+        .qr-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+        @media (max-width: 840px) { .qr-layout { grid-template-columns: 1fr; } }
+        .qr-preview-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px;
+            position: sticky; top: 78px;
+        }
+        .qr-canvas-box {
+            padding: 16px; background: #ffffff; border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: grid; place-items: center; max-width: 100%;
+        }
+        .qr-canvas-box canvas { max-width: 100%; height: auto !important; }
+    </style>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Media</div>
+            <h1>QR Code <span class="gradient-text">Generator</span></h1>
+            <p>Create clean, high-resolution QR codes for websites, WiFi credentials, WhatsApp chats, vCards, and plain text.</p>
+        </div>
+
+        <div class="qr-layout">
+            <!-- Left: Inputs & Options -->
+            <div>
+                <div class="tabs" id="qrTabs">
+                    <button class="tab-btn active" data-type="url">URL</button>
+                    <button class="tab-btn" data-type="text">Text</button>
+                    <button class="tab-btn" data-type="wifi">WiFi</button>
+                    <button class="tab-btn" data-type="whatsapp">WhatsApp</button>
+                    <button class="tab-btn" data-type="vcard">vCard</button>
+                    <button class="tab-btn" data-type="email">Email</button>
+                </div>
+
+                <!-- URL Form -->
+                <div class="panel qr-form" id="formUrl">
+                    <h3>Website URL</h3>
+                    <div class="field">
+                        <label for="inputUrl">Destination URL</label>
+                        <input type="text" id="inputUrl" placeholder="https://example.com" value="https://antare74.github.io">
+                    </div>
+                </div>
+
+                <!-- Text Form -->
+                <div class="panel qr-form" id="formText" style="display:none;">
+                    <h3>Plain Text</h3>
+                    <div class="field">
+                        <label for="inputText">Message or Content</label>
+                        <textarea id="inputText" placeholder="Type anything here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- WiFi Form -->
+                <div class="panel qr-form" id="formWifi" style="display:none;">
+                    <h3>WiFi Network Connection</h3>
+                    <div class="field" style="margin-bottom:14px;">
+                        <label for="wifiSsid">Network SSID (Name)</label>
+                        <input type="text" id="wifiSsid" placeholder="MyHomeWiFi">
+                    </div>
+                    <div class="controls-grid" style="margin-top:0;">
+                        <div class="field">
+                            <label for="wifiPass">Password</label>
+                            <input type="text" id="wifiPass" placeholder="WiFi Password">
+                        </div>
+                        <div class="field">
+                            <label for="wifiType">Encryption Type</label>
+                            <select id="wifiType">
+                                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                                <option value="WEP">WEP</option>
+                                <option value="nopass">None (Open Network)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label class="check-item" style="margin-top:14px;">
+                        <input type="checkbox" id="wifiHidden">
+                        <span>Hidden Network</span>
+                    </label>
+                </div>
+
+                <!-- WhatsApp Form -->
+                <div class="panel qr-form" id="formWhatsapp" style="display:none;">
+                    <h3>WhatsApp Direct Message</h3>
+                    <div class="field" style="margin-bottom:14px;">
+                        <label for="waPhone">Phone Number (with Country Code)</label>
+                        <input type="text" id="waPhone" placeholder="6281234567890">
+                    </div>
+                    <div class="field">
+                        <label for="waMsg">Prefilled Message (Optional)</label>
+                        <input type="text" id="waMsg" placeholder="Hi! I got your contact from...">
+                    </div>
+                </div>
+
+                <!-- vCard Form -->
+                <div class="panel qr-form" id="formVcard" style="display:none;">
+                    <h3>Contact Information (vCard)</h3>
+                    <div class="controls-grid">
+                        <div class="field">
+                            <label for="vcFirst">First Name</label>
+                            <input type="text" id="vcFirst" placeholder="Aris">
+                        </div>
+                        <div class="field">
+                            <label for="vcLast">Last Name</label>
+                            <input type="text" id="vcLast" placeholder="Wahyudiyanto">
+                        </div>
+                        <div class="field">
+                            <label for="vcPhone">Phone</label>
+                            <input type="text" id="vcPhone" placeholder="+62 812 3456 7890">
+                        </div>
+                        <div class="field">
+                            <label for="vcEmail">Email</label>
+                            <input type="text" id="vcEmail" placeholder="aris@example.com">
+                        </div>
+                        <div class="field">
+                            <label for="vcOrg">Organization / Company</label>
+                            <input type="text" id="vcOrg" placeholder="Developer">
+                        </div>
+                        <div class="field">
+                            <label for="vcUrl">Website</label>
+                            <input type="text" id="vcUrl" placeholder="https://antare74.github.io">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Form -->
+                <div class="panel qr-form" id="formEmail" style="display:none;">
+                    <h3>Send Email</h3>
+                    <div class="field" style="margin-bottom:14px;">
+                        <label for="emTo">To (Recipient)</label>
+                        <input type="text" id="emTo" placeholder="contact@example.com">
+                    </div>
+                    <div class="field" style="margin-bottom:14px;">
+                        <label for="emSub">Subject</label>
+                        <input type="text" id="emSub" placeholder="Project Inquiry">
+                    </div>
+                    <div class="field">
+                        <label for="emBody">Body</label>
+                        <textarea id="emBody" placeholder="Write your message here..." style="min-height:80px;"></textarea>
+                    </div>
+                </div>
+
+                <!-- Styling Options -->
+                <div class="panel">
+                    <h3>QR Code Customization</h3>
+                    <div class="controls-grid">
+                        <div class="field">
+                            <label for="qrColorDark">Foreground Color</label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="color" id="qrColorDark" value="#000000">
+                                <input type="text" id="qrColorDarkHex" value="#000000" style="max-width:110px;">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="qrColorLight">Background Color</label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="color" id="qrColorLight" value="#ffffff">
+                                <input type="text" id="qrColorLightHex" value="#ffffff" style="max-width:110px;">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="qrEcc">Error Correction</label>
+                            <select id="qrEcc">
+                                <option value="H" selected>High (30% - Best for scanning)</option>
+                                <option value="Q">Quartile (25%)</option>
+                                <option value="M">Medium (15%)</option>
+                                <option value="L">Low (7%)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: QR Code Preview -->
+            <div class="qr-preview-panel">
+                <div class="qr-canvas-box" id="qrBox"></div>
+                <div style="width:100%;">
+                    <div class="field" style="margin-bottom:14px;">
+                        <div class="field-header">
+                            <label for="qrSize">Download Resolution</label>
+                            <span class="field-val" id="qrSizeVal">300px</span>
+                        </div>
+                        <input type="range" id="qrSize" min="180" max="800" step="20" value="300">
+                    </div>
+                    <div class="actions-row" style="margin-top:0; justify-content:center;">
+                        <button class="btn btn-primary" id="btnDlPng" style="flex:1;">Download PNG</button>
+                        <button class="btn btn-secondary" id="btnCopyContent">Copy Text</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script src="../assets/js/qrcode.min.js"></script>
+    <script>
+        DT.mountHeader("QR Code Generator");
+        const { $, $$, copyText, downloadFile, toast } = DT;
+
+        let activeType = "url";
+        let qrcodeInstance = null;
+
+        // Tab Switching
+        $$("#qrTabs .tab-btn").forEach(btn => {
+            btn.onclick = () => {
+                $$("#qrTabs .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeType = btn.dataset.type;
+                $$(".qr-form").forEach(f => f.style.display = "none");
+                const targetForm = $(`#form${activeType.charAt(0).toUpperCase() + activeType.slice(1)}`);
+                if (targetForm) targetForm.style.display = "block";
+                renderQr();
+            };
+        });
+
+        // Color picker sync
+        $("#qrColorDark").oninput = (e) => { $("#qrColorDarkHex").value = e.target.value; renderQr(); };
+        $("#qrColorDarkHex").oninput = (e) => { $("#qrColorDark").value = e.target.value; renderQr(); };
+        $("#qrColorLight").oninput = (e) => { $("#qrColorLightHex").value = e.target.value; renderQr(); };
+        $("#qrColorLightHex").oninput = (e) => { $("#qrColorLight").value = e.target.value; renderQr(); };
+        $("#qrEcc").onchange = renderQr;
+        $("#qrSize").oninput = (e) => {
+            $("#qrSizeVal").textContent = e.target.value + "px";
+            renderQr();
+        };
+
+        // Inputs sync
+        $$("input, textarea, select").forEach(el => {
+            if (!el.id.startsWith("qrColor") && el.id !== "qrSize" && el.id !== "qrEcc") {
+                el.addEventListener("input", renderQr);
+                el.addEventListener("change", renderQr);
+            }
+        });
+
+        function getPayload() {
+            if (activeType === "url") {
+                let u = $("#inputUrl").value.trim();
+                return u || "https://antare74.github.io";
+            }
+            if (activeType === "text") {
+                return $("#inputText").value || "Hello from Dev Tools!";
+            }
+            if (activeType === "wifi") {
+                const ssid = $("#wifiSsid").value.trim();
+                const pass = $("#wifiPass").value;
+                const type = $("#wifiType").value;
+                const hidden = $("#wifiHidden").checked;
+                return `WIFI:S:${ssid};T:${type};P:${pass};H:${hidden};;`;
+            }
+            if (activeType === "whatsapp") {
+                let phone = $("#waPhone").value.replace(/[^0-9]/g, "");
+                let msg = $("#waMsg").value.trim();
+                return `https://wa.me/${phone}${msg ? `?text=${encodeURIComponent(msg)}` : ""}`;
+            }
+            if (activeType === "vcard") {
+                const first = $("#vcFirst").value.trim();
+                const last = $("#vcLast").value.trim();
+                const phone = $("#vcPhone").value.trim();
+                const email = $("#vcEmail").value.trim();
+                const org = $("#vcOrg").value.trim();
+                const url = $("#vcUrl").value.trim();
+                return `BEGIN:VCARD\nVERSION:3.0\nN:${last};${first};;;\nFN:${first} ${last}\nORG:${org}\nTEL;TYPE=CELL:${phone}\nEMAIL:${email}\nURL:${url}\nEND:VCARD`;
+            }
+            if (activeType === "email") {
+                const to = $("#emTo").value.trim();
+                const sub = $("#emSub").value.trim();
+                const body = $("#emBody").value.trim();
+                return `mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+            }
+            return "https://antare74.github.io";
+        }
+
+        function renderQr() {
+            const payload = getPayload();
+            const box = $("#qrBox");
+            box.innerHTML = "";
+
+            const size = parseInt($("#qrSize").value, 10) || 280;
+            const dark = $("#qrColorDark").value || "#000000";
+            const light = $("#qrColorLight").value || "#ffffff";
+            const eccMap = {
+                L: QRCode.CorrectLevel.L,
+                M: QRCode.CorrectLevel.M,
+                Q: QRCode.CorrectLevel.Q,
+                H: QRCode.CorrectLevel.H
+            };
+            const correctLevel = eccMap[$("#qrEcc").value] || QRCode.CorrectLevel.H;
+
+            try {
+                qrcodeInstance = new QRCode(box, {
+                    text: payload,
+                    width: size,
+                    height: size,
+                    colorDark: dark,
+                    colorLight: light,
+                    correctLevel: correctLevel
+                });
+            } catch (err) {
+                console.error("QR Render error:", err);
+                box.innerHTML = `<div class="badge badge-err" style="padding:10px;">Payload too long for QR Code version</div>`;
+            }
+        }
+
+        $("#btnDlPng").onclick = () => {
+            const canvas = $("#qrBox canvas");
+            if (!canvas) { toast("No QR code to download", true); return; }
+            const link = document.createElement("a");
+            link.download = `qrcode_${activeType}_${Date.now()}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            toast("QR Code downloaded as PNG!");
+        };
+
+        $("#btnCopyContent").onclick = () => {
+            copyText(getPayload(), "Payload copied to clipboard!");
+        };
+
+        renderQr();
+    </script>
+</body>
+
+</html>

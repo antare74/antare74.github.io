@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorem Ipsum &amp; Mock Data Generator — Dev Tools</title>
+    <meta name="description" content="Generate customizable Lorem Ipsum placeholder text, paragraphs, lists, and realistic dummy/mock data (JSON, CSV, SQL).">
+    <link rel="canonical" href="https://antare74.github.io/tools/lorem-generator/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Content &amp; Data</div>
+            <h1>Lorem Ipsum &amp; <span class="gradient-text">Mock Data</span></h1>
+            <p>Generate clean placeholder text and realistic test data in JSON, CSV, and SQL formats.</p>
+        </div>
+
+        <div class="tabs" id="loremTabs">
+            <button class="tab-btn active" data-tab="lorem">Lorem Ipsum Text</button>
+            <button class="tab-btn" data-tab="mock">Mock User Data</button>
+        </div>
+
+        <!-- LOREM IPSUM TAB -->
+        <div id="tabLorem">
+            <div class="panel">
+                <h3>Options</h3>
+                <div class="controls-grid">
+                    <div class="field">
+                        <label for="loremType">Generate Type</label>
+                        <select id="loremType">
+                            <option value="paragraphs" selected>Paragraphs</option>
+                            <option value="sentences">Sentences</option>
+                            <option value="words">Words</option>
+                            <option value="list">HTML List Items (&lt;li&gt;)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-header">
+                            <label for="loremCount">Count</label>
+                            <span class="field-val" id="loremCountVal">3</span>
+                        </div>
+                        <input type="range" id="loremCount" min="1" max="25" value="3">
+                    </div>
+                    <div class="field">
+                        <label for="loremHtml">HTML Markup</label>
+                        <select id="loremHtml">
+                            <option value="plain" selected>Plain Text</option>
+                            <option value="tags">Wrap with HTML &lt;p&gt; / &lt;ul&gt;</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="checkbox-grid" style="margin-top:12px;">
+                    <label class="check-item">
+                        <input type="checkbox" id="chkStartLorem" checked>
+                        <span>Start with "Lorem ipsum dolor sit amet..."</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Output Box -->
+            <div class="panel">
+                <h3>
+                    <span>Generated Text</span>
+                    <div class="output-actions">
+                        <button class="btn btn-secondary btn-sm" id="btnLoremCopy">Copy Text</button>
+                    </div>
+                </h3>
+                <textarea id="loremOutput" style="min-height:220px;" readonly></textarea>
+            </div>
+        </div>
+
+        <!-- MOCK DATA TAB -->
+        <div id="tabMock" style="display:none;">
+            <div class="panel">
+                <h3>Mock Data Configuration</h3>
+                <div class="controls-grid">
+                    <div class="field">
+                        <label for="mockFormat">Output Format</label>
+                        <select id="mockFormat">
+                            <option value="json" selected>JSON Array</option>
+                            <option value="csv">CSV (Spreadsheet)</option>
+                            <option value="sql">SQL Insert Statements</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-header">
+                            <label for="mockRows">Number of Records</label>
+                            <span class="field-val" id="mockRowsVal">5</span>
+                        </div>
+                        <input type="range" id="mockRows" min="1" max="50" value="5">
+                    </div>
+                    <div class="field">
+                        <label for="mockLocale">Region / Locale</label>
+                        <select id="mockLocale">
+                            <option value="id" selected>Indonesian (ID)</option>
+                            <option value="en">International (EN)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>
+                    <span>Mock Data Output</span>
+                    <div class="output-actions">
+                        <button class="btn btn-secondary btn-sm" id="btnMockRegen">Regenerate</button>
+                        <button class="btn btn-secondary btn-sm" id="btnMockCopy">Copy</button>
+                        <button class="btn btn-primary btn-sm" id="btnMockDl">Download</button>
+                    </div>
+                </h3>
+                <textarea id="mockOutput" style="min-height:260px; font-size:.82rem;" readonly></textarea>
+            </div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("Lorem & Mock Data");
+        const { $, $$, randomInt, randomBytes, copyText, downloadFile, toast } = DT;
+
+        const LOREM_WORDS = [
+            "lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do",
+            "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore", "magna", "aliqua", "enim",
+            "ad", "minim", "veniam", "quis", "nostrud", "exercitation", "ullamco", "laboris", "nisi", "aliquip",
+            "ex", "ea", "commodo", "consequat", "duis", "aute", "irure", "in", "reprehenderit", "voluptate",
+            "velit", "esse", "cillum", "fugiat", "nulla", "pariatur", "excepteur", "sint", "occaecat", "cupidatat",
+            "non", "proident", "sunt", "culpa", "qui", "officia", "deserunt", "mollit", "anim", "id", "est", "laborum",
+            "curabitur", "pretium", "tincidunt", "lacus", "sollicitudin", "facilisis", "mauris", "pellentesque", "pulvinar",
+            "gravida", "accumsan", "dictum", "fusce", "convallis", "feugiat", "eleifend", "viverra", "faucibus"
+        ];
+
+        const FIRST_NAMES_ID = ["Aris", "Budi", "Dewi", "Eko", "Fajar", "Gita", "Hendra", "Indah", "Joko", "Kartika", "Lestari", "Mega", "Nugroho", "Pratama", "Rian", "Siti", "Tri", "Wahyu", "Yusuf", "Zul"];
+        const LAST_NAMES_ID = ["Wahyudiyanto", "Saputra", "Pratama", "Kusuma", "Hidayat", "Santoso", "Wijaya", "Putra", "Utami", "Lestari", "Nugraha", "Setiawan", "Siregar", "Firmansyah", "Permana"];
+        const FIRST_NAMES_EN = ["James", "Emma", "Liam", "Olivia", "Noah", "Sophia", "Lucas", "Mia", "Ethan", "Ava", "Alexander", "Isabella", "William", "Charlotte", "Benjamin"];
+        const LAST_NAMES_EN = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Wilson", "Anderson", "Taylor", "Thomas"];
+        const CITIES_ID = ["Jakarta", "Surabaya", "Bandung", "Medan", "Semarang", "Yogyakarta", "Tangerang", "Bekasi", "Denpasar", "Makassar"];
+        const CITIES_EN = ["New York", "London", "San Francisco", "Toronto", "Sydney", "Berlin", "Tokyo", "Singapore", "Amsterdam", "Paris"];
+        const ROLES = ["Software Engineer", "Frontend Developer", "Backend Developer", "Product Manager", "UI/UX Designer", "DevOps Engineer", "Data Analyst", "QA Tester", "Tech Lead"];
+        const DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "company.io", "tech.dev", "domain.com"];
+
+        // Tab Switching
+        $$("#loremTabs .tab-btn").forEach(btn => {
+            btn.onclick = () => {
+                $$("#loremTabs .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const tab = btn.dataset.tab;
+                $("#tabLorem").style.display = tab === "lorem" ? "block" : "none";
+                $("#tabMock").style.display = tab === "mock" ? "block" : "none";
+            };
+        });
+
+        function makeSentence(minWords = 6, maxWords = 14) {
+            const count = randomInt(minWords, maxWords);
+            const words = [];
+            for (let i = 0; i < count; i++) {
+                words.push(LOREM_WORDS[randomInt(0, LOREM_WORDS.length - 1)]);
+            }
+            let s = words.join(" ");
+            return s.charAt(0).toUpperCase() + s.slice(1) + ".";
+        }
+
+        function makeParagraph(minSentences = 3, maxSentences = 6) {
+            const count = randomInt(minSentences, maxSentences);
+            const sentences = [];
+            for (let i = 0; i < count; i++) {
+                sentences.push(makeSentence());
+            }
+            return sentences.join(" ");
+        }
+
+        function generateLorem() {
+            const type = $("#loremType").value;
+            const count = parseInt($("#loremCount").value, 10);
+            const html = $("#loremHtml").value === "tags";
+            const startLorem = $("#chkStartLorem").checked;
+
+            $("#loremCountVal").textContent = count;
+            let result = "";
+
+            if (type === "words") {
+                const words = [];
+                for (let i = 0; i < count; i++) {
+                    words.push(LOREM_WORDS[randomInt(0, LOREM_WORDS.length - 1)]);
+                }
+                if (startLorem && count >= 8) {
+                    words.splice(0, 8, "Lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit");
+                }
+                result = words.join(" ");
+            } else if (type === "sentences") {
+                const sentences = [];
+                for (let i = 0; i < count; i++) {
+                    sentences.push(makeSentence());
+                }
+                if (startLorem && sentences.length > 0) {
+                    sentences[0] = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+                }
+                result = sentences.join(" ");
+            } else if (type === "paragraphs") {
+                const paras = [];
+                for (let i = 0; i < count; i++) {
+                    let p = makeParagraph();
+                    if (i === 0 && startLorem) {
+                        p = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. " + p;
+                    }
+                    paras.push(html ? `<p>${p}</p>` : p);
+                }
+                result = paras.join(html ? "\n\n" : "\n\n");
+            } else if (type === "list") {
+                const items = [];
+                for (let i = 0; i < count; i++) {
+                    items.push(html ? `  <li>${makeSentence(4, 9)}</li>` : `- ${makeSentence(4, 9)}`);
+                }
+                result = html ? `<ul>\n${items.join("\n")}\n</ul>` : items.join("\n");
+            }
+
+            $("#loremOutput").value = result;
+        }
+
+        function generateMock() {
+            const count = parseInt($("#mockRows").value, 10);
+            const fmt = $("#mockFormat").value;
+            const loc = $("#mockLocale").value;
+            $("#mockRowsVal").textContent = count;
+
+            const firstNames = loc === "id" ? FIRST_NAMES_ID : FIRST_NAMES_EN;
+            const lastNames = loc === "id" ? LAST_NAMES_ID : LAST_NAMES_EN;
+            const cities = loc === "id" ? CITIES_ID : CITIES_EN;
+
+            const records = [];
+            for (let i = 1; i <= count; i++) {
+                const fn = firstNames[randomInt(0, firstNames.length - 1)];
+                const ln = lastNames[randomInt(0, lastNames.length - 1)];
+                const email = `${fn.toLowerCase()}.${ln.toLowerCase()}${randomInt(10, 99)}@${DOMAINS[randomInt(0, DOMAINS.length - 1)]}`;
+                const phone = loc === "id" ? `+62 8${randomInt(11, 99)} ${randomInt(1000, 9999)} ${randomInt(1000, 9999)}` : `+1 (555) ${randomInt(100, 999)}-${randomInt(1000, 9999)}`;
+                const city = cities[randomInt(0, cities.length - 1)];
+                const role = ROLES[randomInt(0, ROLES.length - 1)];
+                const age = randomInt(20, 55);
+                const salary = randomInt(40, 160) * 1000;
+
+                records.push({ id: i, name: `${fn} ${ln}`, email, phone, city, role, age, salary });
+            }
+
+            let outputText = "";
+            if (fmt === "json") {
+                outputText = JSON.stringify(records, null, 2);
+            } else if (fmt === "csv") {
+                const headers = ["id", "name", "email", "phone", "city", "role", "age", "salary"];
+                const rows = records.map(r => `"${r.id}","${r.name}","${r.email}","${r.phone}","${r.city}","${r.role}",${r.age},${r.salary}`);
+                outputText = [headers.join(","), ...rows].join("\n");
+            } else if (fmt === "sql") {
+                const rows = records.map(r => `INSERT INTO \`users\` (\`id\`, \`name\`, \`email\`, \`phone\`, \`city\`, \`role\`, \`age\`, \`salary\`) VALUES (${r.id}, '${r.name}', '${r.email}', '${r.phone}', '${r.city}', '${r.role}', ${r.age}, ${r.salary});`);
+                outputText = rows.join("\n");
+            }
+
+            $("#mockOutput").value = outputText;
+        }
+
+        // Bindings
+        $("#loremType").onchange = generateLorem;
+        $("#loremCount").oninput = generateLorem;
+        $("#loremHtml").onchange = generateLorem;
+        $("#chkStartLorem").onchange = generateLorem;
+        $("#btnLoremCopy").onclick = () => copyText($("#loremOutput").value);
+
+        $("#mockFormat").onchange = generateMock;
+        $("#mockRows").oninput = generateMock;
+        $("#mockLocale").onchange = generateMock;
+        $("#btnMockRegen").onclick = generateMock;
+        $("#btnMockCopy").onclick = () => copyText($("#mockOutput").value);
+        $("#btnMockDl").onclick = () => {
+            const fmt = $("#mockFormat").value;
+            const ext = fmt === "json" ? "json" : (fmt === "csv" ? "csv" : "sql");
+            const mime = fmt === "json" ? "application/json" : "text/plain";
+            downloadFile($("#mockOutput").value, `mock_data.${ext}`, mime);
+        };
+
+        generateLorem();
+        generateMock();
+    </script>
+</body>
+
+</html>

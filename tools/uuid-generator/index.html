@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUID / GUID Generator &amp; Decoder — Dev Tools</title>
+    <meta name="description" content="Generate UUID v4 (random), UUID v7 (time-ordered), and inspect UUIDs. Fast, secure, and client-side in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/tools/uuid-generator/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Identifiers</div>
+            <h1>UUID / GUID <span class="gradient-text">Generator</span></h1>
+            <p>Generate RFC-compliant UUID v4 (random), UUID v7 (time-sorted), and decode existing UUIDs. 100% in-browser.</p>
+        </div>
+
+        <div class="tabs" id="mainTabs">
+            <button class="tab-btn active" data-tab="gen">Generate</button>
+            <button class="tab-btn" data-tab="inspect">Inspect / Decode</button>
+        </div>
+
+        <!-- GENERATOR TAB -->
+        <div id="tabGen">
+            <div class="output-box">
+                <div class="output-text" id="primaryUuid">...</div>
+                <div class="output-actions">
+                    <button class="btn btn-secondary btn-icon" id="btnRefresh" title="Regenerate">🔄</button>
+                    <button class="btn btn-primary" id="btnCopySingle">Copy</button>
+                </div>
+            </div>
+
+            <!-- Options Panel -->
+            <div class="panel">
+                <h3>Options</h3>
+                <div class="controls-grid">
+                    <div class="field">
+                        <label for="uuidVer">UUID Version</label>
+                        <select id="uuidVer">
+                            <option value="v4" selected>UUID v4 (Random / Standard)</option>
+                            <option value="v7">UUID v7 (Time-Ordered / DB Friendly)</option>
+                            <option value="v1">UUID v1 (Timestamp-based)</option>
+                            <option value="nil">NIL (Empty 0000...)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="uuidCase">Letter Case</label>
+                        <select id="uuidCase">
+                            <option value="lower">lowercase (a-f)</option>
+                            <option value="upper">UPPERCASE (A-F)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="uuidFormat">Format Style</label>
+                        <select id="uuidFormat">
+                            <option value="standard">Standard (with hyphens)</option>
+                            <option value="compact">Compact (no hyphens)</option>
+                            <option value="braces">{ Wrapped in braces }</option>
+                            <option value="quotes">" Quoted string "</option>
+                            <option value="base64">Base64 URL Safe</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Panel -->
+            <div class="panel">
+                <h3>
+                    <span>Bulk Generator</span>
+                    <span class="badge badge-info" id="bulkBadge">Count: 5</span>
+                </h3>
+                <div class="field" style="margin-bottom: 14px;">
+                    <div class="field-header">
+                        <label for="bulkCount">Quantity</label>
+                        <span class="field-val" id="bulkCountVal">5</span>
+                    </div>
+                    <input type="range" id="bulkCount" min="1" max="100" value="5">
+                </div>
+                <div class="actions-row">
+                    <button class="btn btn-secondary btn-sm" id="btnBulkGen">Regenerate Batch</button>
+                    <button class="btn btn-secondary btn-sm" id="btnBulkCopy">Copy All</button>
+                    <button class="btn btn-secondary btn-sm" id="btnBulkJson">Download JSON</button>
+                    <button class="btn btn-secondary btn-sm" id="btnBulkTxt">Download TXT</button>
+                </div>
+                <div class="bulk-list" id="bulkList"></div>
+            </div>
+        </div>
+
+        <!-- INSPECT TAB -->
+        <div id="tabInspect" style="display:none;">
+            <div class="panel">
+                <h3>Inspect Any UUID</h3>
+                <div class="field" style="margin-bottom:16px;">
+                    <label for="inspectInput">Paste UUID here</label>
+                    <input type="text" id="inspectInput" placeholder="e.g. 018e5927-4a0e-7d63-bfa4-6c3c5e3f4a9b">
+                </div>
+
+                <div id="inspectResult" style="display:none;">
+                    <div class="controls-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="field">
+                            <label>UUID Version</label>
+                            <div class="field-val" id="inspVer">-</div>
+                        </div>
+                        <div class="field">
+                            <label>Variant</label>
+                            <div class="field-val" id="inspVar">-</div>
+                        </div>
+                        <div class="field" id="inspTimeRow" style="grid-column: span 2; display:none;">
+                            <label>Embedded Timestamp (UTC &amp; Local)</label>
+                            <div class="field-val" id="inspTime" style="color:var(--ok); font-size:1rem;">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="inspectError" class="badge badge-err" style="display:none; margin-top:10px; font-size:.85rem; padding:6px 10px;">
+                    Invalid UUID format
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("UUID Generator");
+        const { $, $$, randomBytes, copyText, downloadFile, toast } = DT;
+
+        let lastBulk = [];
+
+        // Tab Switching
+        $$("#mainTabs .tab-btn").forEach(b => {
+            b.onclick = () => {
+                $$("#mainTabs .tab-btn").forEach(btn => btn.classList.remove("active"));
+                b.classList.add("active");
+                const t = b.dataset.tab;
+                $("#tabGen").style.display = t === "gen" ? "block" : "none";
+                $("#tabInspect").style.display = t === "inspect" ? "block" : "none";
+            };
+        });
+
+        function bytesToHex(bytes) {
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        // UUID v4
+        function genV4() {
+            const b = randomBytes(16);
+            b[6] = (b[6] & 0x0f) | 0x40; // Version 4
+            b[8] = (b[8] & 0x3f) | 0x80; // Variant RFC 4122
+            return formatRawBytes(b);
+        }
+
+        // UUID v7 (RFC 9562: 48-bit timestamp + 12-bit rand + 62-bit rand)
+        function genV7() {
+            const b = randomBytes(16);
+            const ts = Date.now();
+            b[0] = (ts / 0x10000000000) & 0xff;
+            b[1] = (ts / 0x100000000) & 0xff;
+            b[2] = (ts / 0x1000000) & 0xff;
+            b[3] = (ts / 0x10000) & 0xff;
+            b[4] = (ts / 0x100) & 0xff;
+            b[5] = ts & 0xff;
+
+            b[6] = (b[6] & 0x0f) | 0x70; // Version 7
+            b[8] = (b[8] & 0x3f) | 0x80; // Variant RFC 4122
+            return formatRawBytes(b);
+        }
+
+        // UUID v1
+        function genV1() {
+            const b = randomBytes(16);
+            const ts = (Date.now() + 12219292800000) * 10000;
+            const hexTs = ts.toString(16).padStart(16, "0");
+            const timeLow = hexTs.slice(8);
+            const timeMid = hexTs.slice(4, 8);
+            const timeHi = hexTs.slice(1, 4);
+
+            b[6] = (parseInt(timeHi, 16) & 0x0f) | 0x10; // Version 1
+            b[8] = (b[8] & 0x3f) | 0x80;
+            return formatRawBytes(b);
+        }
+
+        function formatRawBytes(bytes) {
+            const hex = bytesToHex(bytes);
+            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+        }
+
+        function formatUuid(standardUuid) {
+            const ver = $("#uuidVer").value;
+            if (ver === "nil") standardUuid = "00000000-0000-0000-0000-000000000000";
+
+            let res = standardUuid;
+            const c = $("#uuidCase").value;
+            const fmt = $("#uuidFormat").value;
+
+            if (fmt === "compact") res = res.replace(/-/g, "");
+            else if (fmt === "braces") res = `{${res}}`;
+            else if (fmt === "quotes") res = `"${res}"`;
+            else if (fmt === "base64") {
+                const clean = res.replace(/[^0-9a-f]/gi, "");
+                const b = new Uint8Array(clean.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+                res = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
+
+            if (c === "upper") res = res.toUpperCase();
+            else res = res.toLowerCase();
+
+            return res;
+        }
+
+        function createOneRaw() {
+            const ver = $("#uuidVer").value;
+            if (ver === "v7") return genV7();
+            if (ver === "v1") return genV1();
+            if (ver === "nil") return "00000000-0000-0000-0000-000000000000";
+            return genV4();
+        }
+
+        function generate() {
+            const raw = createOneRaw();
+            const formatted = formatUuid(raw);
+            $("#primaryUuid").textContent = formatted;
+            generateBulk();
+        }
+
+        function generateBulk() {
+            const count = parseInt($("#bulkCount").value, 10);
+            $("#bulkCountVal").textContent = count;
+            $("#bulkBadge").textContent = "Count: " + count;
+
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                list.push(formatUuid(createOneRaw()));
+            }
+            lastBulk = list;
+
+            const container = $("#bulkList");
+            container.innerHTML = "";
+            list.forEach(u => {
+                const row = document.createElement("div");
+                row.className = "bulk-row";
+                row.innerHTML = `
+                    <span class="bulk-val">${u}</span>
+                    <button class="btn btn-secondary btn-sm" style="padding:4px 8px;">Copy</button>
+                `;
+                row.querySelector("button").onclick = () => copyText(u);
+                container.appendChild(row);
+            });
+        }
+
+        // Inspector logic
+        function inspectUuid() {
+            const val = $("#inspectInput").value.trim();
+            const clean = val.replace(/[{}"']/g, "").toLowerCase();
+            const regex = /^[0-9a-f]{8}-?[0-9a-f]{4}-?([0-9a-f])[0-9a-f]{3}-?([89ab][0-9a-f]{3}|[0-9a-f]{4})-?[0-9a-f]{12}$/i;
+
+            if (!val) {
+                $("#inspectResult").style.display = "none";
+                $("#inspectError").style.display = "none";
+                return;
+            }
+
+            if (clean === "00000000-0000-0000-0000-000000000000" || clean === "0".repeat(32)) {
+                $("#inspectResult").style.display = "block";
+                $("#inspectError").style.display = "none";
+                $("#inspVer").textContent = "NIL (Empty UUID)";
+                $("#inspVar").textContent = "N/A";
+                $("#inspTimeRow").style.display = "none";
+                return;
+            }
+
+            const match = clean.match(regex);
+            if (!match) {
+                $("#inspectResult").style.display = "none";
+                $("#inspectError").style.display = "block";
+                return;
+            }
+
+            $("#inspectError").style.display = "none";
+            $("#inspectResult").style.display = "block";
+
+            const rawHex = clean.replace(/-/g, "");
+            const verDigit = rawHex.charAt(12);
+            let verName = `Version ${verDigit}`;
+
+            if (verDigit === "4") verName += " (Random)";
+            else if (verDigit === "7") verName += " (Time-Ordered Unix Epoch)";
+            else if (verDigit === "1") verName += " (Gregorian Timestamp)";
+
+            $("#inspVer").textContent = verName;
+            $("#inspVar").textContent = "RFC 4122 / RFC 9562";
+
+            if (verDigit === "7") {
+                const tsHex = rawHex.slice(0, 12);
+                const ts = parseInt(tsHex, 16);
+                const d = new Date(ts);
+                $("#inspTimeRow").style.display = "block";
+                $("#inspTime").textContent = `${d.toISOString()} (${d.toLocaleString()})`;
+            } else {
+                $("#inspTimeRow").style.display = "none";
+            }
+        }
+
+        // Bindings
+        $("#uuidVer").onchange = generate;
+        $("#uuidCase").onchange = generate;
+        $("#uuidFormat").onchange = generate;
+        $("#bulkCount").oninput = generateBulk;
+        $("#btnRefresh").onclick = generate;
+        $("#btnCopySingle").onclick = () => copyText($("#primaryUuid").textContent);
+        $("#btnBulkGen").onclick = generateBulk;
+        $("#btnBulkCopy").onclick = () => copyText(lastBulk.join("\n"), `Copied ${lastBulk.length} UUIDs!`);
+        $("#btnBulkJson").onclick = () => downloadFile(JSON.stringify(lastBulk, null, 2), "uuids.json", "application/json");
+        $("#btnBulkTxt").onclick = () => downloadFile(lastBulk.join("\n"), "uuids.txt");
+        $("#inspectInput").oninput = inspectUuid;
+
+        generate();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token &amp; Secret Key Generator — Dev Tools</title>
+    <meta name="description" content="Generate cryptographically secure API keys, Hex secrets, Base64URL tokens, NanoID, ULID, and JWT secret keys.">
+    <link rel="canonical" href="https://antare74.github.io/tools/token-generator/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/dev-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('dt-theme') || localStorage.getItem('theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="dt-hero">
+            <div class="kicker">Dev Tools · Backend &amp; Auth</div>
+            <h1>Token &amp; Secret <span class="gradient-text">Generator</span></h1>
+            <p>Generate cryptographically strong API keys, Hex tokens, Base64URL secrets, NanoIDs, and JWT signing keys.</p>
+        </div>
+
+        <div class="tabs" id="tokenTabs">
+            <button class="tab-btn active" data-type="hex">Hex Token</button>
+            <button class="tab-btn" data-type="base64">Base64URL</button>
+            <button class="tab-btn" data-type="nanoid">NanoID</button>
+            <button class="tab-btn" data-type="apikey">API Key</button>
+            <button class="tab-btn" data-type="ulid">ULID</button>
+        </div>
+
+        <!-- Primary Output Box -->
+        <div class="output-box">
+            <div class="output-text" id="primaryToken">...</div>
+            <div class="output-actions">
+                <button class="btn btn-secondary btn-icon" id="btnRefresh" title="Regenerate">🔄</button>
+                <button class="btn btn-primary" id="btnCopySingle">Copy</button>
+            </div>
+        </div>
+
+        <!-- Options Panel -->
+        <div class="panel">
+            <h3>Configuration</h3>
+
+            <!-- Hex Options -->
+            <div id="optsHex">
+                <div class="field">
+                    <div class="field-header">
+                        <label for="hexBytes">Byte Size (Output Length = Bytes × 2)</label>
+                        <span class="field-val" id="hexBytesVal">32 bytes (64 chars)</span>
+                    </div>
+                    <input type="range" id="hexBytes" min="8" max="128" step="8" value="32">
+                </div>
+            </div>
+
+            <!-- Base64 Options -->
+            <div id="optsBase64" style="display:none;">
+                <div class="field">
+                    <div class="field-header">
+                        <label for="b64Bytes">Entropy (Bytes)</label>
+                        <span class="field-val" id="b64BytesVal">32 bytes</span>
+                    </div>
+                    <input type="range" id="b64Bytes" min="8" max="128" step="8" value="32">
+                </div>
+            </div>
+
+            <!-- NanoID Options -->
+            <div id="optsNanoid" style="display:none;">
+                <div class="field" style="margin-bottom:14px;">
+                    <div class="field-header">
+                        <label for="nanoidLen">NanoID Length</label>
+                        <span class="field-val" id="nanoidLenVal">21</span>
+                    </div>
+                    <input type="range" id="nanoidLen" min="6" max="64" value="21">
+                </div>
+                <div class="field">
+                    <label for="nanoidAlphabet">Custom Alphabet (Optional)</label>
+                    <input type="text" id="nanoidAlphabet" value="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz-">
+                </div>
+            </div>
+
+            <!-- API Key Options -->
+            <div id="optsApikey" style="display:none;">
+                <div class="controls-grid">
+                    <div class="field">
+                        <label for="apiPrefix">Key Prefix</label>
+                        <input type="text" id="apiPrefix" value="sk_live_">
+                    </div>
+                    <div class="field">
+                        <label for="apiKeyBytes">Secret Length (chars)</label>
+                        <input type="number" id="apiKeyChars" value="32" min="16" max="64">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ULID Options -->
+            <div id="optsUlid" style="display:none;">
+                <p class="field-val" style="color:var(--text-dim); font-size:.88rem; margin:6px 0;">
+                    ULID: 26-character time-sortable canonical Crockford Base32 string (timestamp + 80-bit randomness).
+                </p>
+            </div>
+        </div>
+
+        <!-- Bulk Section -->
+        <div class="panel">
+            <h3>
+                <span>Bulk Batch Generator</span>
+                <span class="badge badge-info" id="bulkBadge">Count: 5</span>
+            </h3>
+            <div class="field" style="margin-bottom: 14px;">
+                <div class="field-header">
+                    <label for="bulkCount">Quantity</label>
+                    <span class="field-val" id="bulkCountVal">5</span>
+                </div>
+                <input type="range" id="bulkCount" min="1" max="50" value="5">
+            </div>
+            <div class="actions-row">
+                <button class="btn btn-secondary btn-sm" id="btnBulkGen">Regenerate Batch</button>
+                <button class="btn btn-secondary btn-sm" id="btnBulkCopy">Copy All</button>
+                <button class="btn btn-secondary btn-sm" id="btnBulkEnv">Export as .env format</button>
+                <button class="btn btn-secondary btn-sm" id="btnBulkTxt">Download .txt</button>
+            </div>
+            <div class="bulk-list" id="bulkList"></div>
+        </div>
+    </main>
+
+    <footer class="dt-footer">
+        Runs 100% in your browser · (<a href="../">← Back to Dev Tools</a>)
+    </footer>
+
+    <script src="../assets/js/dev-tools.js"></script>
+    <script>
+        DT.mountHeader("Token Generator");
+        const { $, $$, randomBytes, randomInt, copyText, downloadFile, toast } = DT;
+
+        let activeType = "hex";
+        let lastBatch = [];
+
+        // Tab Switching
+        $$("#tokenTabs .tab-btn").forEach(btn => {
+            btn.onclick = () => {
+                $$("#tokenTabs .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeType = btn.dataset.type;
+
+                $("#optsHex").style.display = activeType === "hex" ? "block" : "none";
+                $("#optsBase64").style.display = activeType === "base64" ? "block" : "none";
+                $("#optsNanoid").style.display = activeType === "nanoid" ? "block" : "none";
+                $("#optsApikey").style.display = activeType === "apikey" ? "block" : "none";
+                $("#optsUlid").style.display = activeType === "ulid" ? "block" : "none";
+
+                generate();
+            };
+        });
+
+        // Crockford's Base32 Alphabet for ULID
+        const ENCODING = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+        function generateULID() {
+            const time = Date.now();
+            let str = "";
+            let t = time;
+            for (let i = 9; i >= 0; i--) {
+                const mod = t % 32;
+                str = ENCODING.charAt(mod) + str;
+                t = (t - mod) / 32;
+            }
+
+            const randBytes = randomBytes(10);
+            for (let i = 0; i < 10; i++) {
+                str += ENCODING.charAt(randBytes[i] % 32);
+            }
+            return str;
+        }
+
+        function generateTokenOne() {
+            if (activeType === "hex") {
+                const bCount = parseInt($("#hexBytes").value, 10);
+                const bytes = randomBytes(bCount);
+                return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+            }
+            if (activeType === "base64") {
+                const bCount = parseInt($("#b64Bytes").value, 10);
+                const bytes = randomBytes(bCount);
+                let binary = "";
+                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+                return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
+            if (activeType === "nanoid") {
+                const len = parseInt($("#nanoidLen").value, 10);
+                const alpha = $("#nanoidAlphabet").value || "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz-";
+                let s = "";
+                for (let i = 0; i < len; i++) {
+                    s += alpha[randomInt(0, alpha.length - 1)];
+                }
+                return s;
+            }
+            if (activeType === "apikey") {
+                const prefix = $("#apiPrefix").value;
+                const charsCount = parseInt($("#apiKeyChars").value, 10) || 32;
+                const alpha = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+                let s = prefix;
+                for (let i = 0; i < charsCount; i++) {
+                    s += alpha[randomInt(0, alpha.length - 1)];
+                }
+                return s;
+            }
+            if (activeType === "ulid") {
+                return generateULID();
+            }
+            return "";
+        }
+
+        function generate() {
+            const token = generateTokenOne();
+            $("#primaryToken").textContent = token;
+            generateBulk();
+        }
+
+        function generateBulk() {
+            const count = parseInt($("#bulkCount").value, 10);
+            $("#bulkCountVal").textContent = count;
+            $("#bulkBadge").textContent = "Count: " + count;
+
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                list.push(generateTokenOne());
+            }
+            lastBatch = list;
+
+            const container = $("#bulkList");
+            container.innerHTML = "";
+            list.forEach(t => {
+                const row = document.createElement("div");
+                row.className = "bulk-row";
+                row.innerHTML = `
+                    <span class="bulk-val">${t}</span>
+                    <button class="btn btn-secondary btn-sm" style="padding:4px 8px;">Copy</button>
+                `;
+                row.querySelector("button").onclick = () => copyText(t);
+                container.appendChild(row);
+            });
+        }
+
+        // Bindings
+        $("#hexBytes").oninput = (e) => {
+            $("#hexBytesVal").textContent = `${e.target.value} bytes (${e.target.value * 2} chars)`;
+            generate();
+        };
+        $("#b64Bytes").oninput = (e) => {
+            $("#b64BytesVal").textContent = `${e.target.value} bytes`;
+            generate();
+        };
+        $("#nanoidLen").oninput = (e) => {
+            $("#nanoidLenVal").textContent = e.target.value;
+            generate();
+        };
+        $("#nanoidAlphabet").oninput = generate;
+        $("#apiPrefix").oninput = generate;
+        $("#apiKeyChars").oninput = generate;
+        $("#bulkCount").oninput = generateBulk;
+
+        $("#btnRefresh").onclick = generate;
+        $("#btnCopySingle").onclick = () => copyText($("#primaryToken").textContent);
+        $("#btnBulkGen").onclick = generateBulk;
+        $("#btnBulkCopy").onclick = () => copyText(lastBatch.join("\n"), `Copied ${lastBatch.length} tokens!`);
+        $("#btnBulkEnv").onclick = () => {
+            const lines = lastBatch.map((tok, idx) => `APP_KEY_${idx + 1}=${tok}`).join("\n");
+            copyText(lines, "Copied as .env variable format!");
+        };
+        $("#btnBulkTxt").onclick = () => downloadFile(lastBatch.join("\n"), "tokens.txt");
+
+        generate();
+    </script>
+</body>
+
+</html>
