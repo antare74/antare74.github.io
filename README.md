@@ -1,6 +1,6 @@
 # antare74.github.io
 
-Personal portfolio of **Aris Wahyudiyanto** — frontend developer.
+Personal portfolio of **Aris Wahyudiyanto** — full-stack developer (Laravel &amp; Go).
 
 Live: https://antare74.github.io
 
@@ -23,5 +23,5 @@ python3 -m http.server 8000
 
 ## Customise
 
-Search `index.html` for these to make it yours: name, bio, `mailto:` address,
-`antare74` GitHub handle, and the skill chips.
+Search `index.html` for these to make it yours: name, bio, `antare74` GitHub
+handle, the skill chips, and the featured projects in the Work section.

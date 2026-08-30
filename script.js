@@ -96,10 +96,10 @@
   const typed = $("#typed");
   if (typed) {
     const roles = [
-      "> building accessible UIs",
-      "> obsessing over load time",
-      "> React + TypeScript",
-      "> turning Figma into code",
+      "> Laravel & PHP APIs",
+      "> Go micro-services",
+      "> Vue on the frontend",
+      "> shipping open-source packages",
     ];
     if (prefersReduced) {
       typed.textContent = roles[0];
@@ -134,8 +134,8 @@
   const grid = $("#projectsGrid");
   const langIcon = (l) => {
     const m = {
-      JavaScript: "🟨", TypeScript: "🔷", HTML: "🟧", CSS: "🎨",
-      Python: "🐍", Vue: "💚", Java: "☕", Go: "🐹", Shell: "🐚",
+      JavaScript: "🟨", TypeScript: "🔷", HTML: "🟧", CSS: "🎨", PHP: "🐘",
+      Python: "🐍", Vue: "💚", Java: "☕", Go: "🐹", Shell: "🐚", "C++": "🔧",
     };
     return m[l] || "📦";
   };
@@ -143,8 +143,9 @@
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const renderRepos = (repos) => {
+    const skip = new Set(["antare74.github.io", "antare74", "response-formatter"]);
     const picks = repos
-      .filter((r) => !r.fork && !r.archived && r.name !== "antare74.github.io")
+      .filter((r) => !r.fork && !r.archived && !skip.has(r.name) && (r.description || r.stargazers_count))
       .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at))
       .slice(0, 4);
 
