@@ -220,7 +220,7 @@ input[type="color"] { width: 48px; height: 38px; padding: 2px; border: 1px solid
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-weight: 600; font-size: .92rem; padding: 11px 22px; min-height: 42px;
+  font-weight: 600; font-size: .92rem; padding: 11px 20px; min-height: 42px;
   border-radius: 10px; border: 1px solid transparent; cursor: pointer;
   transition: all .15s ease; line-height: 1;
 }
@@ -370,18 +370,29 @@ canvas.sigpad { width: 100%; height: 190px; background: #fff; border: 1px solid 
 }
 
 /* ---------- Responsive Breakpoints ---------- */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .wrap { padding: 0 20px; }
+}
+
+@media (max-width: 600px) {
   .wrap { padding: 0 16px; }
+  .pt-header .wrap { height: 54px; }
+  .pt-hero { padding: 28px 0 12px; }
   .tool-shell { padding: 18px 0 50px; }
   .tool-shell .pt-hero { padding: 0 0 16px; }
   .tool-shell .pt-hero h1 { font-size: 1.6rem; }
   .panel { padding: 18px 16px; margin-bottom: 16px; border-radius: 12px; }
+  .panel h2, .panel h3 { font-size: 1.05rem; margin-bottom: 14px; }
   .dropzone { padding: 26px 16px; }
+  .controls { gap: 12px; }
+  .actions { gap: 10px; }
   .actions .btn { flex: 1; justify-content: center; }
-  .privacy-banner { padding: 14px 16px; }
+  .privacy-banner { padding: 14px 16px; margin: 20px 0 16px; }
+  .seo-section { margin-top: 28px; padding-top: 22px; }
   .faq-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 400px) {
   .pt-header-actions .pt-back span { display: none; }
+  .pt-header-actions { gap: 8px; }
 }

@@ -248,7 +248,7 @@ input[type="color"] {
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 10px 18px; min-height: 40px; border-radius: 10px; font-size: .9rem; font-weight: 600;
+  padding: 11px 20px; min-height: 42px; border-radius: 10px; font-size: .9rem; font-weight: 600;
   cursor: pointer; border: 1px solid transparent; transition: all .15s ease; line-height: 1;
 }
 .btn-primary {
@@ -403,12 +403,20 @@ input[type="color"] {
 }
 
 /* ---------- Responsive Breakpoints ---------- */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .wrap { padding: 0 20px; }
+}
+
+@media (max-width: 600px) {
   .wrap { padding: 0 16px; }
+  .dt-header .wrap { height: 54px; }
+  .dt-hero { padding: 28px 0 12px; }
   .tool-shell { padding: 18px 0 50px; }
   .tool-shell .dt-hero { padding: 0 0 16px; }
   .tool-shell .dt-hero h1 { font-size: 1.6rem; }
   .panel { padding: 18px 16px; margin-bottom: 16px; border-radius: 12px; }
+  .panel h2, .panel h3 { font-size: 1.05rem; margin-bottom: 14px; }
+  .controls-grid { gap: 12px; margin: 14px 0; }
   .output-box {
     flex-direction: column;
     align-items: stretch;
@@ -425,12 +433,15 @@ input[type="color"] {
   .output-actions .btn { flex: 1; }
   .checkbox-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .check-item { padding: 8px 10px; font-size: .82rem; }
+  .actions-row { gap: 8px; }
   .actions-row .btn { flex: 1; justify-content: center; }
-  .privacy-banner { padding: 14px 16px; }
+  .privacy-banner { padding: 14px 16px; margin: 20px 0 16px; }
+  .seo-section { margin-top: 28px; padding-top: 22px; }
   .faq-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 400px) {
   .checkbox-grid { grid-template-columns: 1fr; }
+  .dt-header-actions { gap: 8px; }
   .dt-header-actions .dt-nav-link span { display: none; }
 }
