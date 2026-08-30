@@ -239,7 +239,7 @@
   /* Render every page of a PDF to a canvas via pdf.js. cb(canvas, pageNo, total). */
   async function renderPdfPages(arrayBuffer, scale, cb) {
     const lib = await pdfjs();
-    const doc = await lib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+    const doc = await lib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) }).promise;
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const viewport = page.getViewport({ scale: scale });
@@ -256,9 +256,141 @@
   const canvasToBlob = (canvas, type, quality) =>
     new Promise((res) => canvas.toBlob(res, type, quality));
 
+  /* ---------- preview helpers ---------- */
+  const SVGNS = "http://www.w3.org/2000/svg";
+
+  async function openDoc(arrayBuffer) {
+    const lib = await pdfjs();
+    // clone: pdf.js may neuter the backing buffer
+    return lib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) }).promise;
+  }
+
+  async function renderPageCanvas(doc, pageNo, maxW) {
+    const page = await doc.getPage(pageNo);
+    const unit = page.getViewport({ scale: 1 });
+    const scale = Math.max(0.2, Math.min(maxW / unit.width, 3));
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+    page.cleanup();
+    return { canvas, pdfW: unit.width, pdfH: unit.height, baseRotation: unit.rotation || 0 };
+  }
+
+  /* A page preview with a coordinate-accurate SVG overlay (viewBox in PDF points,
+     y already flipped so callers work in PDF space: origin bottom-left). */
+  function previewStage(container) {
+    container.innerHTML = '<div class="pv-loading">Loading preview…</div>';
+    const wrap = document.createElement("div");
+    wrap.className = "pv-wrap";
+    const rot = document.createElement("div");
+    rot.className = "pv-rot";
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "pv-overlay");
+    svg.setAttribute("preserveAspectRatio", "none");
+    let info = null;
+
+    const api = {
+      svg,
+      get info() { return info; },
+      /* draw in PDF coords; y measured from the bottom */
+      rect(x, y, w, h, attrs) { return el("rect", Object.assign({ x, y: info.pdfH - y - h, width: w, height: h }, attrs)); },
+      text(str, x, y, attrs) { return el("text", Object.assign({ x, y: info.pdfH - y }, attrs), str); },
+      clear() { svg.innerHTML = ""; },
+      setRotation(deg) { rot.style.transform = "rotate(" + (deg || 0) + "deg)"; },
+      async show(arrayBuffer, pageNo) {
+        const box = Math.max(240, Math.min(container.clientWidth || 460, 460));
+        const doc = await openDoc(arrayBuffer);
+        const r = await renderPageCanvas(doc, pageNo || 1, box);
+        doc.destroy();
+        info = r;
+        rot.innerHTML = "";
+        rot.appendChild(r.canvas);
+        svg.setAttribute("viewBox", "0 0 " + r.pdfW + " " + r.pdfH);
+        rot.appendChild(svg);
+        wrap.innerHTML = "";
+        wrap.appendChild(rot);
+        container.innerHTML = "";
+        container.appendChild(wrap);
+        return r;
+      },
+    };
+    function el(name, attrs, textContent) {
+      const n = document.createElementNS(SVGNS, name);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (textContent != null) n.textContent = textContent;
+      svg.appendChild(n);
+      return n;
+    }
+    return api;
+  }
+
+  /* Thumbnail grid of every page. opts: {width, max, onClick(pageNo, figureEl)}. */
+  async function thumbGrid(container, arrayBuffer, opts) {
+    opts = opts || {};
+    container.className = "thumb-grid";
+    container.innerHTML = '<div class="pv-loading">Rendering pages…</div>';
+    const doc = await openDoc(arrayBuffer);
+    const max = opts.max || 80;
+    const n = Math.min(doc.numPages, max);
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= n; i++) {
+      const { canvas } = await renderPageCanvas(doc, i, opts.width || 150);
+      const fig = document.createElement("figure");
+      fig.dataset.page = i;
+      fig.appendChild(canvas);
+      const cap = document.createElement("figcaption");
+      cap.textContent = i;
+      fig.appendChild(cap);
+      if (opts.onClick) {
+        fig.style.cursor = "pointer";
+        fig.addEventListener("click", () => opts.onClick(i, fig));
+      }
+      frag.appendChild(fig);
+    }
+    container.innerHTML = "";
+    container.appendChild(frag);
+    if (doc.numPages > n) {
+      const d = document.createElement("div");
+      d.className = "note";
+      d.textContent = "+ " + (doc.numPages - n) + " more page(s) not shown";
+      container.appendChild(d);
+    }
+    doc.destroy();
+  }
+
+  /* First page of each file, as a labelled thumbnail row. */
+  async function fileThumbs(container, files) {
+    container.className = "thumb-grid";
+    container.innerHTML = files.length ? '<div class="pv-loading">Rendering…</div>' : "";
+    const frag = document.createDocumentFragment();
+    for (const f of files) {
+      const fig = document.createElement("figure");
+      try {
+        const doc = await openDoc(await f.arrayBuffer());
+        const { canvas } = await renderPageCanvas(doc, 1, 150);
+        doc.destroy();
+        fig.appendChild(canvas);
+      } catch (e) {
+        const d = document.createElement("div");
+        d.className = "pv-loading";
+        d.textContent = "no preview";
+        fig.appendChild(d);
+      }
+      const cap = document.createElement("figcaption");
+      cap.textContent = f.name.length > 18 ? f.name.slice(0, 16) + "…" : f.name;
+      fig.appendChild(cap);
+      frag.appendChild(fig);
+    }
+    container.innerHTML = "";
+    container.appendChild(frag);
+  }
+
   window.PT = {
     BASE, $, $$, mountHeader, toast, fmtSize, readArrayBuffer, readDataURL,
     download, setBusy, status, parsePages, dropzone, renderChips, escapeHtml,
     loadScript, pdfLib, jsZip, pdfjs, renderPdfPages, canvasToBlob,
+    previewStage, thumbGrid, fileThumbs, openDoc,
   };
 })();

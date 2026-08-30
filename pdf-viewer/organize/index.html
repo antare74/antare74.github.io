@@ -43,6 +43,11 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Pages <span class="note" style="margin:0">— click to append to the order</span></h2>
+            <div id="thumbs"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -50,7 +55,7 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Organize pages");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, parsePages } = PT;
+        const { $, dropzone, renderChips, thumbGrid, pdfLib, download, setBusy, status, parsePages } = PT;
         let file = null, buf = null, total = 0;
 
         dropzone($("#dz"), {
@@ -63,6 +68,13 @@
                 $("#pc").textContent = "(1–" + total + ")";
                 $("#order").value = "1-" + total;
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                thumbGrid($("#thumbs"), buf, {
+                    onClick: (n) => {
+                        const v = $("#order").value.trim();
+                        $("#order").value = v ? v.replace(/,\s*$/, "") + ", " + n : "" + n;
+                    },
+                });
             },
         });
 

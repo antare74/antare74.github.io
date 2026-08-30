@@ -45,6 +45,11 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -52,7 +57,7 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Edit metadata");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, previewStage } = PT;
         let file = null, buf = null;
 
         dropzone($("#dz"), {
@@ -69,6 +74,8 @@
                 $("#producer").value = doc.getProducer() || "";
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                previewStage($("#pv")).show(buf, 1);
             },
         });
 

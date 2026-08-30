@@ -43,6 +43,11 @@
             <div class="status" id="st"></div>
             <p class="note" id="sizes"></p>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -50,7 +55,7 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Compress PDF");
-        const { $, dropzone, renderChips, pdfLib, renderPdfPages, canvasToBlob, download, setBusy, status, fmtSize } = PT;
+        const { $, dropzone, renderChips, pdfLib, renderPdfPages, canvasToBlob, download, setBusy, status, fmtSize, previewStage } = PT;
         let file = null, buf = null;
         const PRESETS = { screen: [72, 0.6], ebook: [110, 0.72], print: [150, 0.82] };
 
@@ -61,6 +66,8 @@
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#sizes").textContent = "Original: " + fmtSize(file.size);
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                previewStage($("#pv")).show(buf, 1).catch(() => {});
             },
         });
 

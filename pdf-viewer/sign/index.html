@@ -57,6 +57,12 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview</h2>
+            <div id="pv"></div>
+            <p class="note">The box shows where your signature lands. Draw above to see it filled in.</p>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -64,8 +70,8 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Sign PDF");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
-        let file = null, buf = null;
+        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, toast, previewStage } = PT;
+        let file = null, buf = null, stage = null, sigRatio = 0.33;
 
         [["w", "wV"], ["pad2", "pad2V"]].forEach(([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value)));
 
@@ -79,9 +85,29 @@
         };
         pad.addEventListener("pointerdown", (e) => { drawing = true; dirty = true; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); pad.setPointerCapture(e.pointerId); });
         pad.addEventListener("pointermove", (e) => { if (!drawing) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
-        pad.addEventListener("pointerup", () => (drawing = false));
+        pad.addEventListener("pointerup", () => { drawing = false; drawPreview(); });
         pad.addEventListener("pointerleave", () => (drawing = false));
-        $("#clearPad").addEventListener("click", () => { ctx.clearRect(0, 0, pad.width, pad.height); dirty = false; });
+        $("#clearPad").addEventListener("click", () => { ctx.clearRect(0, 0, pad.width, pad.height); dirty = false; drawPreview(); });
+
+        function drawPreview() {
+            if (!stage || !stage.info) return;
+            const W = stage.info.pdfW, H = stage.info.pdfH;
+            const w = +$("#w").value, m = +$("#pad2").value, posv = $("#pos").value;
+            const c = dirty ? trimmed() : null;
+            const ratio = c ? c.height / c.width : sigRatio;
+            const h = w * ratio;
+            const x = posv[1] === "l" ? m : W - m - w;
+            const y = posv[0] === "t" ? H - m - h : m;
+            stage.clear();
+            if (c) {
+                const im = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "image");
+                im.setAttribute("href", c.toDataURL("image/png"));
+                im.setAttribute("x", x); im.setAttribute("y", H - y - h);
+                im.setAttribute("width", w); im.setAttribute("height", h);
+                stage.svg.appendChild(im);
+            }
+            stage.rect(x, y, w, h, { fill: "rgba(124,108,255,0.10)", stroke: "#7c6cff", "stroke-width": "1.5", "stroke-dasharray": "6 4" });
+        }
 
         dropzone($("#dz"), {
             accept: "application/pdf,.pdf",
@@ -93,8 +119,16 @@
                 for (let i = 1; i <= n; i++) sel.add(new Option("Page " + i, i));
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                stage = previewStage($("#pv"));
+                await stage.show(buf, 1);
+                drawPreview();
             },
         });
+        $("#page").addEventListener("change", async () => {
+            if (stage) { await stage.show(buf, parseInt($("#page").value) || 1); drawPreview(); }
+        });
+        $$("#opts select, #opts input[type=range]").forEach((c) => c.addEventListener("input", drawPreview));
 
         // trim transparent border of the signature so placement is tight
         function trimmed() {

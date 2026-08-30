@@ -43,6 +43,12 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+            <p class="note">The dashed box is what stays; shaded areas are trimmed. Applies to every page.</p>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -50,8 +56,24 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Crop PDF");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
-        let file = null, buf = null;
+        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, previewStage } = PT;
+        let file = null, buf = null, stage = null;
+        const pct = (id) => Math.max(0, Math.min(45, parseFloat($("#" + id).value) || 0)) / 100;
+
+        function drawOverlay() {
+            if (!stage || !stage.info) return;
+            const [pt, pr, pb, pl] = ["t", "r", "b", "l"].map(pct);
+            const W = stage.info.pdfW, H = stage.info.pdfH;
+            stage.clear();
+            const dim = { fill: "#000", "fill-opacity": "0.45" };
+            if (pt > 0) stage.rect(0, H * (1 - pt), W, H * pt, dim);
+            if (pb > 0) stage.rect(0, 0, W, H * pb, dim);
+            if (pl > 0) stage.rect(0, H * pb, W * pl, H * (1 - pt - pb), dim);
+            if (pr > 0) stage.rect(W * (1 - pr), H * pb, W * pr, H * (1 - pt - pb), dim);
+            stage.rect(W * pl, H * pb, W * (1 - pl - pr), H * (1 - pt - pb), {
+                fill: "none", stroke: "#22d3ee", "stroke-width": "2", "stroke-dasharray": "6 4",
+            });
+        }
 
         dropzone($("#dz"), {
             accept: "application/pdf,.pdf",
@@ -59,8 +81,13 @@
                 file = list[0]; buf = await file.arrayBuffer();
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                stage = previewStage($("#pv"));
+                await stage.show(buf, 1);
+                drawOverlay();
             },
         });
+        $$('#opts input[type="number"]').forEach((i) => i.addEventListener("input", drawOverlay));
 
         $("#go").addEventListener("click", async () => {
             if (!file) return;

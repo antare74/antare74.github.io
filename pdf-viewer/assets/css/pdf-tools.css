@@ -175,6 +175,21 @@ input[type="color"] { width: 46px; height: 34px; padding: 2px; border: 1px solid
 .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 14px; }
 .preview-grid figure { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2); }
 .preview-grid figcaption { font-size: .74rem; color: var(--text-faint); text-align: center; padding: 5px; font-family: var(--font-mono); }
+
+/* ---- live page preview ---- */
+.pv-wrap { display: flex; justify-content: center; padding: 6px 0; }
+.pv-rot { position: relative; display: inline-block; line-height: 0; transition: transform .18s ease; }
+.pv-rot canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; box-shadow: var(--shadow); }
+.pv-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pv-loading { padding: 26px; text-align: center; color: var(--text-faint); font-size: .85rem; }
+
+/* ---- thumbnail grid ---- */
+.thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 14px; }
+.thumb-grid figure { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2); transition: border-color .12s ease, box-shadow .12s ease; }
+.thumb-grid figure.sel { border-color: var(--brand-1); box-shadow: 0 0 0 2px var(--ring); }
+.thumb-grid figure canvas, .thumb-grid figure img { display: block; width: 100%; height: auto; background: #fff; }
+.thumb-grid figcaption { font: .72rem/1.7 var(--font-mono); text-align: center; color: var(--text-faint); }
+.thumb-grid .note { grid-column: 1 / -1; margin-top: 0; }
 canvas.sigpad { width: 100%; height: 190px; background: #fff; border: 1px solid var(--border); border-radius: 8px; touch-action: none; cursor: crosshair; }
 
 .pt-footer { border-top: 1px solid var(--border-soft); padding: 22px 0; text-align: center; color: var(--text-faint); font-size: .82rem; font-family: var(--font-mono); }

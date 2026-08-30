@@ -71,6 +71,12 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+            <p class="note">Approximate — final placement uses Helvetica metrics. Applied to every page.</p>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -78,12 +84,60 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Watermark");
-        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
-        let file = null, buf = null, wmImg = null, wmIsPng = false;
+        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, toast, previewStage } = PT;
+        let file = null, buf = null, wmImg = null, wmIsPng = false, wmURL = null, wmRatio = 1, stage = null;
 
         [["tsize", "tsizeV"], ["iscale", "iscaleV"], ["opacity", "opacityV"], ["rot", "rotV"]].forEach(
             ([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value))
         );
+
+        function spotsFor(W, H, pos) {
+            if (pos === "tile") {
+                const s = [];
+                for (let gx = 0.25; gx < 1; gx += 0.5) for (let gy = 0.2; gy < 1; gy += 0.3) s.push([W * gx, H * gy]);
+                return s;
+            }
+            if (pos === "topleft") return [[W * 0.28, H * 0.85]];
+            if (pos === "bottomright") return [[W * 0.72, H * 0.15]];
+            return [[W / 2, H / 2]];
+        }
+
+        function drawPreview() {
+            if (!stage || !stage.info) return;
+            const W = stage.info.pdfW, H = stage.info.pdfH;
+            const mode = $("#mode input:checked").value;
+            const pos = $("#pos").value, op = +$("#opacity").value, rot = +$("#rot").value;
+            const tiled = pos === "tile";
+            stage.clear();
+            for (const [cx, cy] of spotsFor(W, H, pos)) {
+                const yTop = H - cy;
+                if (mode === "text") {
+                    const size = (tiled ? 0.5 : 1) * +$("#tsize").value;
+                    const t = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "text");
+                    t.setAttribute("x", cx); t.setAttribute("y", yTop);
+                    t.setAttribute("text-anchor", "middle");
+                    t.setAttribute("dominant-baseline", "central");
+                    t.setAttribute("font-family", "Helvetica, Arial, sans-serif");
+                    t.setAttribute("font-weight", "700");
+                    t.setAttribute("font-size", size);
+                    t.setAttribute("fill", $("#tcolor").value);
+                    t.setAttribute("fill-opacity", op);
+                    t.setAttribute("transform", "rotate(" + (-rot) + " " + cx + " " + yTop + ")");
+                    t.textContent = $("#txt").value || " ";
+                    stage.svg.appendChild(t);
+                } else if (wmURL) {
+                    const w = W * (+$("#iscale").value / 100) * (tiled ? 0.5 : 1);
+                    const h = w * wmRatio;
+                    const im = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "image");
+                    im.setAttribute("href", wmURL);
+                    im.setAttribute("x", cx - w / 2); im.setAttribute("y", yTop - h / 2);
+                    im.setAttribute("width", w); im.setAttribute("height", h);
+                    im.setAttribute("opacity", op);
+                    im.setAttribute("transform", "rotate(" + (-rot) + " " + cx + " " + yTop + ")");
+                    stage.svg.appendChild(im);
+                }
+            }
+        }
 
         dropzone($("#dz"), {
             accept: "application/pdf,.pdf",
@@ -91,6 +145,10 @@
                 file = list[0]; buf = await file.arrayBuffer();
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                stage = previewStage($("#pv"));
+                await stage.show(buf, 1);
+                drawPreview();
             },
         });
         dropzone($("#wdz"), {
@@ -98,7 +156,10 @@
             onFiles: async (list) => {
                 wmImg = await list[0].arrayBuffer();
                 wmIsPng = /png/i.test(list[0].type) || /\.png$/i.test(list[0].name);
+                wmURL = await PT.readDataURL(list[0]);
+                await new Promise((r) => { const im = new Image(); im.onload = () => { wmRatio = im.height / im.width; r(); }; im.onerror = r; im.src = wmURL; });
                 $("#wdzLabel").innerHTML = "<strong>" + PT.escapeHtml(list[0].name) + "</strong>";
+                drawPreview();
             },
         });
 
@@ -106,8 +167,10 @@
             const m = $("#mode input:checked").value;
             $("#textOpts").style.display = m === "text" ? "" : "none";
             $("#imgOpts").style.display = m === "image" ? "" : "none";
+            drawPreview();
         }
         $$("#mode input").forEach((r) => r.addEventListener("change", syncMode));
+        $$("#opts input, #opts select").forEach((c) => c.addEventListener("input", drawPreview));
 
         const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 

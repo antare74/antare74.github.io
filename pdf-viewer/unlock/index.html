@@ -39,6 +39,11 @@
             <p class="note">This does <strong>not</strong> break encryption. If a PDF asks for a password
                 just to open it, that password is still required and this tool can't help.</p>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -46,7 +51,7 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Unlock PDF");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, previewStage } = PT;
         let file = null, buf = null;
 
         dropzone($("#dz"), {
@@ -55,6 +60,8 @@
                 file = list[0]; buf = await file.arrayBuffer();
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                previewStage($("#pv")).show(buf, 1).catch(() => {});
             },
         });
 

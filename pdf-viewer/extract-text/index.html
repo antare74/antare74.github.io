@@ -64,7 +64,7 @@
             const btn = $("#go"); setBusy(btn, true); status($("#st"), "Reading…");
             try {
                 const lib = await pdfjs();
-                const doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+                const doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
                 const marks = $("#marks").checked;
                 let text = "";
                 for (let n = 1; n <= doc.numPages; n++) {

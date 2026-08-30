@@ -54,6 +54,11 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Pages, in order</h2>
+            <div id="thumbs" class="thumb-grid"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -75,6 +80,21 @@
                 },
             });
             $("#opts").hidden = files.length < 1;
+            $("#pvPanel").hidden = files.length < 1;
+            const g = $("#thumbs");
+            g.innerHTML = "";
+            files.forEach((f, i) => {
+                const fig = document.createElement("figure");
+                const img = document.createElement("img");
+                img.loading = "lazy";
+                img.src = URL.createObjectURL(f);
+                img.onload = () => URL.revokeObjectURL(img.src);
+                fig.appendChild(img);
+                const cap = document.createElement("figcaption");
+                cap.textContent = i + 1;
+                fig.appendChild(cap);
+                g.appendChild(fig);
+            });
         }
 
         dropzone($("#dz"), {

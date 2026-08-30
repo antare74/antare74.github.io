@@ -38,6 +38,11 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>First page of each file</h2>
+            <div id="thumbs"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -45,7 +50,7 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Merge PDF");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
+        const { $, dropzone, renderChips, fileThumbs, pdfLib, download, setBusy, status, toast } = PT;
         let files = [];
         const chips = $("#chips"), opts = $("#opts");
 
@@ -59,6 +64,8 @@
                 },
             });
             opts.hidden = files.length < 1;
+            $("#pvPanel").hidden = files.length < 1;
+            if (files.length) fileThumbs($("#thumbs"), files);
         }
 
         dropzone($("#dz"), {

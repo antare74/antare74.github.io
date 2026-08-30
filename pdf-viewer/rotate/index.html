@@ -51,6 +51,12 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+            <p class="note">Preview shows the chosen angle on page 1. It's applied to the pages you select above.</p>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -58,8 +64,8 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Rotate PDF");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, parsePages } = PT;
-        let file = null, buf = null, total = 0;
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, parsePages, previewStage } = PT;
+        let file = null, buf = null, total = 0, stage = null;
 
         dropzone($("#dz"), {
             accept: "application/pdf,.pdf",
@@ -70,8 +76,13 @@
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#pc").textContent = "(1–" + total + ")";
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                stage = previewStage($("#pv"));
+                await stage.show(buf, 1);
+                stage.setRotation(+$("#deg").value);
             },
         });
+        $("#deg").addEventListener("change", () => stage && stage.setRotation(+$("#deg").value));
 
         $("#go").addEventListener("click", async () => {
             if (!file) return;

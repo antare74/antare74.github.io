@@ -59,6 +59,11 @@
             </div>
             <div class="status" id="st"></div>
         </div>
+
+        <div class="panel" id="pvPanel" hidden>
+            <h2>Preview — page 1</h2>
+            <div id="pv"></div>
+        </div>
     </main>
 
     <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
@@ -66,9 +71,26 @@
     <script src="../assets/js/pdf-tools.js"></script>
     <script>
         PT.mountHeader("Add page numbers");
-        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
-        let file = null, buf = null;
+        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, previewStage } = PT;
+        let file = null, buf = null, stage = null;
         [["fs", "fsV"], ["mg", "mgV"]].forEach(([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value)));
+
+        function drawPreview() {
+            if (!stage || !stage.info) return;
+            const W = stage.info.pdfW, H = stage.info.pdfH;
+            const pos = $("#pos").value, fs = +$("#fs").value, mg = +$("#mg").value;
+            const start = parseInt($("#start").value) || 1, skip = $("#skip").checked;
+            stage.clear();
+            if (skip) return; // nothing on page 1
+            const label = $("#fmt").value.replace(/\{n\}/g, start).replace(/\{total\}/g, "N");
+            const anchor = pos[1] === "l" ? "start" : pos[1] === "r" ? "end" : "middle";
+            const x = pos[1] === "l" ? mg : pos[1] === "r" ? W - mg : W / 2;
+            const yBaseline = pos[0] === "t" ? H - mg - fs : mg;
+            const t = stage.text(label, x, yBaseline, {
+                "font-family": "Helvetica, Arial, sans-serif", "font-size": fs,
+                fill: $("#color").value, "text-anchor": anchor,
+            });
+        }
 
         dropzone($("#dz"), {
             accept: "application/pdf,.pdf",
@@ -76,8 +98,13 @@
                 file = list[0]; buf = await file.arrayBuffer();
                 renderChips($("#chips"), [file], { onRemove: () => location.reload() });
                 $("#opts").hidden = false;
+                $("#pvPanel").hidden = false;
+                stage = previewStage($("#pv"));
+                await stage.show(buf, 1);
+                drawPreview();
             },
         });
+        $$("#opts input, #opts select").forEach((c) => c.addEventListener("input", drawPreview));
 
         const hex = (h) => {
             const n = parseInt(h.slice(1), 16);
