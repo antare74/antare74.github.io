@@ -1,3 +1,6 @@
+// Point pdf.js at its local worker (v3 requires this)
+pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/js/build/pdf.worker.min.js';
+
 // Constants
 const selectionBox = document.getElementById('selection-box');
 const pageSelection = document.getElementById('page-selection');
@@ -42,7 +45,7 @@ function clearPdfViewer() {
 
 // Function to render PDF
 function renderPDF(data) {
-    pdfjsLib.getDocument(data).promise.then(function(pdf) {
+    pdfjsLib.getDocument({ data: data }).promise.then(function(pdf) {
         pdfDocument = pdf;
         renderPageSelect(pdf.numPages);
 
