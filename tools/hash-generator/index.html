@@ -57,7 +57,11 @@
         <div class="panel" id="panelFile" style="display:none;">
             <div class="dropzone-box" id="dropzone">
                 <input type="file" id="fileInput" style="display:none;">
-                <div style="font-size: 2rem; margin-bottom: 6px;">📁</div>
+                <div style="color:var(--brand-1); margin-bottom: 8px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                </div>
                 <p><strong>Click to choose a file</strong> or drag &amp; drop here</p>
                 <span style="font-size: .8rem; color: var(--text-faint);">Processed 100% locally on your machine</span>
             </div>
@@ -391,7 +395,7 @@
         async function handleFile(file) {
             if (!file) return;
             $("#fileInfo").style.display = "inline-flex";
-            $("#fileInfo").textContent = `📄 ${file.name} (${DT.formatBytes(file.size)})`;
+            $("#fileInfo").textContent = `${file.name} (${DT.formatBytes(file.size)})`;
             currentBuffer = await file.arrayBuffer();
             computeHashes();
         }

@@ -46,7 +46,7 @@
                         <span>Plain Text (UTF-8)</span>
                         <button class="btn btn-secondary btn-sm" id="btnTextClear">Clear</button>
                     </h3>
-                    <textarea id="textPlain" placeholder="Type or paste plain text here...">Hello, World! 🚀</textarea>
+                    <textarea id="textPlain" placeholder="Type or paste plain text here...">Hello, World!</textarea>
                 </div>
                 <div class="panel">
                     <h3>
@@ -71,7 +71,11 @@
             <div class="panel">
                 <div class="dropzone-box" id="fileDropzone">
                     <input type="file" id="fileInput" style="display:none;">
-                    <div style="font-size: 2rem; margin-bottom: 6px;">🖼️</div>
+                    <div style="color:var(--brand-1); margin-bottom: 8px;">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                    </div>
                     <p><strong>Click to choose any file</strong> or drag &amp; drop here</p>
                     <span style="font-size: .8rem; color: var(--text-faint);">Images, SVGs, Audio, PDFs (Max 10MB recommended)</span>
                 </div>

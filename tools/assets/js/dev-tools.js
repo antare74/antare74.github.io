@@ -74,7 +74,7 @@
       toastEl.id = "dt-toast";
       document.body.appendChild(toastEl);
     }
-    toastEl.innerHTML = (isErr ? "⚠️ " : "✓ ") + msg;
+    toastEl.textContent = msg;
     toastEl.style.color = isErr ? "var(--err)" : "var(--bg)";
     toastEl.style.background = isErr ? "var(--surface-3)" : "var(--text)";
     toastEl.classList.add("show");
