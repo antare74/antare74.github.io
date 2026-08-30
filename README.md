@@ -12,7 +12,7 @@ Plain HTML, CSS, and JavaScript. No build step, no framework.
 - `styles.css` — design system, dark-first with a light theme toggle
 - `script.js` — scroll reveal, theme toggle, mobile nav, typewriter, live GitHub repo/stat fetch
 - `sitemap.xml` / `robots.txt` — SEO
-- `pdf-viewer/` — [PDF Coordinate Viewer](https://antare74.github.io/pdf-viewer/index.html), a browser tool for reading coordinates off PDF pages
+- `pdf-viewer/` — [PDF Tools](https://antare74.github.io/pdf-viewer/), a 15-tool browser-only PDF suite (merge, split, compress, convert, sign, watermark, …) built on pdf-lib + pdf.js
 
 ## Local preview
 

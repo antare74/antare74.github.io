@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to JPG — PDF Tools</title>
+    <meta name="description" content="Render every page of a PDF to a JPG or PNG image and download them as a zip. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/pdf-to-jpg/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>PDF → JPG</h1>
+            <p>One image per page. A single page downloads directly; more than one comes back zipped.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🏞️</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Options</h2>
+            <div class="controls">
+                <div class="field">
+                    <label for="fmt">Format</label>
+                    <select id="fmt">
+                        <option value="image/jpeg">JPG</option>
+                        <option value="image/png">PNG</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="scale">Resolution — <span id="scaleV">2.0</span>×</label>
+                    <input type="range" id="scale" min="1" max="4" step="0.5" value="2">
+                </div>
+                <div class="field" id="qWrap">
+                    <label for="q">JPG quality — <span id="qV">0.85</span></label>
+                    <input type="range" id="q" min="0.4" max="1" step="0.05" value="0.85">
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Convert &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+            <div class="preview-grid" id="prev"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("PDF to JPG");
+        const { $, dropzone, renderChips, jsZip, renderPdfPages, canvasToBlob, download, setBusy, status } = PT;
+        let file = null, buf = null;
+
+        $("#scale").addEventListener("input", (e) => ($("#scaleV").textContent = (+e.target.value).toFixed(1)));
+        $("#q").addEventListener("input", (e) => ($("#qV").textContent = (+e.target.value).toFixed(2)));
+        $("#fmt").addEventListener("change", (e) => ($("#qWrap").style.display = e.target.value === "image/png" ? "none" : ""));
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); $("#prev").innerHTML = "";
+            try {
+                const fmt = $("#fmt").value, ext = fmt === "image/png" ? "png" : "jpg";
+                const scale = +$("#scale").value, q = +$("#q").value;
+                const base = file.name.replace(/\.pdf$/i, "");
+                const blobs = [];
+                await renderPdfPages(buf, scale, async (canvas, n, tot) => {
+                    status($("#st"), "Rendering page " + n + " / " + tot + "…");
+                    const blob = await canvasToBlob(canvas, fmt, q);
+                    blobs.push({ name: base + "_" + String(n).padStart(3, "0") + "." + ext, blob });
+                    if (n <= 6) {
+                        const fig = document.createElement("figure");
+                        const img = document.createElement("img");
+                        img.src = URL.createObjectURL(blob);
+                        fig.appendChild(img);
+                        const cap = document.createElement("figcaption");
+                        cap.textContent = "p" + n;
+                        fig.appendChild(cap);
+                        $("#prev").appendChild(fig);
+                    }
+                });
+                if (blobs.length === 1) {
+                    download(blobs[0].blob, blobs[0].name);
+                } else {
+                    const JSZip = await jsZip();
+                    const zip = new JSZip();
+                    blobs.forEach((b) => zip.file(b.name, b.blob));
+                    download(await zip.generateAsync({ type: "blob" }), base + "_images.zip");
+                }
+                status($("#st"), "Done — " + blobs.length + " image(s).", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

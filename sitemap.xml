@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://antare74.github.io/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://antare74.github.io/pdf-viewer/index.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
+  <url><loc>https://antare74.github.io/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/merge/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/split/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/organize/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/rotate/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/crop/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/pdf-to-jpg/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/jpg-to-pdf/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/page-numbers/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/watermark/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/sign/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/metadata/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/compress/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/unlock/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/extract-text/</loc><priority>0.6</priority></url>
+  <url><loc>https://antare74.github.io/pdf-viewer/coordinate-viewer/</loc><priority>0.5</priority></url>
 </urlset>

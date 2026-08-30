@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organize pages — PDF Tools</title>
+    <meta name="description" content="Reorder, duplicate, or delete pages in a PDF using a simple page list. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/organize/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Organize pages</h1>
+            <p>Write the page order you want. Omit a page to delete it, repeat one to duplicate it.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🗂️</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>New page order</h2>
+            <div class="field">
+                <label for="order">Order <span id="pc" class="note" style="margin:0"></span></label>
+                <input type="text" id="order" placeholder="e.g. 3, 1, 2, 5-8, 4">
+            </div>
+            <div class="actions">
+                <button class="btn btn-ghost" id="rev">Reverse</button>
+                <button class="btn btn-ghost" id="reset">Reset</button>
+                <button class="btn btn-primary" id="go">Apply &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Organize pages");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, parsePages } = PT;
+        let file = null, buf = null, total = 0;
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                const { PDFDocument } = await pdfLib();
+                total = (await PDFDocument.load(buf, { ignoreEncryption: true })).getPageCount();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#pc").textContent = "(1–" + total + ")";
+                $("#order").value = "1-" + total;
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#rev").addEventListener("click", () => {
+            const a = []; for (let i = total; i >= 1; i--) a.push(i); $("#order").value = a.join(", ");
+        });
+        $("#reset").addEventListener("click", () => ($("#order").value = "1-" + total));
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Working…");
+            try {
+                // parsePages dedupes, so expand manually to allow duplicates + arbitrary order
+                const idx = [];
+                $("#order").value.split(",").forEach((part) => {
+                    part = part.trim(); if (!part) return;
+                    const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+                    if (m) {
+                        let a = +m[1], b = +m[2], step = a <= b ? 1 : -1;
+                        for (let i = a; step > 0 ? i <= b : i >= b; i += step)
+                            if (i >= 1 && i <= total) idx.push(i - 1);
+                    } else if (/^\d+$/.test(part)) {
+                        const i = +part; if (i >= 1 && i <= total) idx.push(i - 1);
+                    }
+                });
+                if (!idx.length) throw new Error("No valid pages listed.");
+                const { PDFDocument } = await pdfLib();
+                const src = await PDFDocument.load(buf, { ignoreEncryption: true });
+                const out = await PDFDocument.create();
+                for (const i of idx) {
+                    const [p] = await out.copyPages(src, [i]);
+                    out.addPage(p);
+                }
+                download(await out.save(), file.name.replace(/\.pdf$/i, "") + "_organized.pdf", "application/pdf");
+                status($("#st"), "Done — " + idx.length + " pages.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign PDF — PDF Tools</title>
+    <meta name="description" content="Draw a signature and place it onto any page of a PDF. Runs entirely in your browser; nothing is uploaded.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/sign/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Sign PDF</h1>
+            <p>Draw once, then drop it on a page. This is a visual signature, not a cryptographic one.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">✍️</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Your signature</h2>
+            <canvas class="sigpad" id="pad" width="900" height="300"></canvas>
+            <div class="actions" style="margin-top:10px;">
+                <button class="btn btn-ghost" id="clearPad">Clear</button>
+            </div>
+
+            <h2 style="margin-top:20px;">Placement</h2>
+            <div class="controls">
+                <div class="field"><label for="page">Page</label><select id="page"></select></div>
+                <div class="field">
+                    <label for="pos">Corner</label>
+                    <select id="pos">
+                        <option value="br" selected>Bottom right</option>
+                        <option value="bl">Bottom left</option>
+                        <option value="tr">Top right</option>
+                        <option value="tl">Top left</option>
+                    </select>
+                </div>
+                <div class="field"><label for="w">Width (pt) — <span id="wV">180</span></label><input type="range" id="w" min="80" max="360" step="10" value="180"></div>
+                <div class="field"><label for="pad2">Margin (pt) — <span id="pad2V">36</span></label><input type="range" id="pad2" min="10" max="90" step="2" value="36"></div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Sign &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Sign PDF");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
+        let file = null, buf = null;
+
+        [["w", "wV"], ["pad2", "pad2V"]].forEach(([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value)));
+
+        // signature pad
+        const pad = $("#pad"), ctx = pad.getContext("2d");
+        ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#111";
+        let drawing = false, dirty = false;
+        const pt = (e) => {
+            const r = pad.getBoundingClientRect();
+            return [(e.clientX - r.left) * (pad.width / r.width), (e.clientY - r.top) * (pad.height / r.height)];
+        };
+        pad.addEventListener("pointerdown", (e) => { drawing = true; dirty = true; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); pad.setPointerCapture(e.pointerId); });
+        pad.addEventListener("pointermove", (e) => { if (!drawing) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
+        pad.addEventListener("pointerup", () => (drawing = false));
+        pad.addEventListener("pointerleave", () => (drawing = false));
+        $("#clearPad").addEventListener("click", () => { ctx.clearRect(0, 0, pad.width, pad.height); dirty = false; });
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                const { PDFDocument } = await pdfLib();
+                const n = (await PDFDocument.load(buf, { ignoreEncryption: true })).getPageCount();
+                const sel = $("#page"); sel.innerHTML = "";
+                for (let i = 1; i <= n; i++) sel.add(new Option("Page " + i, i));
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        // trim transparent border of the signature so placement is tight
+        function trimmed() {
+            const { data, width, height } = ctx.getImageData(0, 0, pad.width, pad.height);
+            let minX = width, minY = height, maxX = 0, maxY = 0, found = false;
+            for (let y = 0; y < height; y++)
+                for (let x = 0; x < width; x++)
+                    if (data[(y * width + x) * 4 + 3] > 10) {
+                        found = true;
+                        if (x < minX) minX = x; if (x > maxX) maxX = x;
+                        if (y < minY) minY = y; if (y > maxY) maxY = y;
+                    }
+            if (!found) return null;
+            const pad4 = 8;
+            minX = Math.max(0, minX - pad4); minY = Math.max(0, minY - pad4);
+            maxX = Math.min(width, maxX + pad4); maxY = Math.min(height, maxY + pad4);
+            const c = document.createElement("canvas");
+            c.width = maxX - minX; c.height = maxY - minY;
+            c.getContext("2d").drawImage(pad, minX, minY, c.width, c.height, 0, 0, c.width, c.height);
+            return c;
+        }
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            if (!dirty) return toast("Draw your signature first");
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Working…");
+            try {
+                const c = trimmed();
+                if (!c) throw new Error("Signature looks empty.");
+                const pngBytes = await new Promise((r) => c.toBlob((b) => b.arrayBuffer().then(r), "image/png"));
+                const { PDFDocument } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
+                const png = await doc.embedPng(pngBytes);
+                const page = doc.getPage((parseInt($("#page").value) || 1) - 1);
+                const { width, height } = page.getSize();
+                const w = +$("#w").value, h = (png.height / png.width) * w, m = +$("#pad2").value;
+                const posv = $("#pos").value;
+                const x = posv[1] === "l" ? m : width - m - w;
+                const y = posv[0] === "t" ? height - m - h : m;
+                page.drawImage(png, { x, y, width: w, height: h });
+                download(await doc.save(), file.name.replace(/\.pdf$/i, "") + "_signed.pdf", "application/pdf");
+                status($("#st"), "Done.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

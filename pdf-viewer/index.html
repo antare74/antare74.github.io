@@ -1,68 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aris W. - PDF Coordinate Viewer</title>
-    <!-- External Stylesheets -->
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="./assets/css/styles.css">
+    <title>PDF Tools — merge, split, compress, convert &amp; more</title>
+    <meta name="description"
+        content="A free set of browser-based PDF tools by Aris Wahyudiyanto: merge, split, compress, rotate, crop, convert to/from images, add page numbers or watermarks, sign, edit metadata, unlock, and extract text. Files never leave your device.">
+    <meta name="theme-color" content="#0a0a0c">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/">
+    <meta property="og:title" content="PDF Tools — browser-based, private by design">
+    <meta property="og:description"
+        content="Merge, split, compress, convert, sign and more — all client-side. Files never leave your device.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://antare74.github.io/pdf-viewer/">
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='13' font-family='monospace' fill='white' text-anchor='middle'%3EPT%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
 </head>
-<body class="bg-gray-100 font-sans flex items-center justify-center">
-    <div class="container mx-auto p-6 pt-0">
-        <div class="sticky top-0 p-3 z-10 mb-4 border bg-white">
-            <!-- Top Menu Section -->
-            <div class="flex justify-between items-center">
-                <h1 class="text-3xl">
-                    PDF Coordinate Viewer
-                </h1>
-                <a href="https://github.com/antare74" target="_blank">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24">
-                    <path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12c0 5.302 3.438 9.8 8.206 11.386.6.11.793-.26.793-.577 0-.285-.01-1.23-.015-2.23-3.338.723-4.042-1.61-4.042-1.61-.546-1.383-1.333-1.75-1.333-1.75-1.09-.745.083-.73.083-.73 1.206.085 1.84 1.24 1.84 1.24 1.07 1.836 2.809 1.305 3.49.998.108-.78.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.124-.303-.54-1.524.12-3.176 0 0 1.008-.322 3.3 1.23a11.478 11.478 0 0 1 3-.39c1.017.003 2.042.136 3 .39 2.29-1.552 3.296-1.23 3.296-1.23.66 1.652.244 2.873.12 3.176.77.84 1.23 1.91 1.23 3.22 0 4.608-2.805 5.625-5.475 5.92.43.37.81 1.096.81 2.21 0 1.598-.015 2.883-.015 3.278 0 .32.192.692.8.574C20.572 21.798 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                </a>
-                <div class="flex items-center space-x-2">
-                    <label for="pdf-upload" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6m0 0a2 2 0 002 2h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2z" />
-                        </svg>
-                        <input type="file" id="pdf-upload" accept=".pdf" class="hidden">
-                    </label>
-                    <select id="page-selection" class="px-4 py-2 border rounded-lg"></select>
-                    <button id="prev-page" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button id="next-page" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            <!-- Coordinates Display -->
-            <div class="flex justify-center items-center bg-gray-200 px-4 py-2 rounded-lg mt-4">
-                <p class="text-gray-700 mr-4">Coordinates: <span id="coordinates-info">-</span></p>
-                <button id="copy-coordinates" class="flex items-center px-3 py-1 bg-green-500 rounded hover:bg-green-600 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2H4zm1 2h8a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm8 1H5v10h8V6z" clip-rule="evenodd" />
-                    </svg>
-                    Copy
-                </button>
-            </div>
+
+<body>
+    <main class="wrap">
+        <section class="pt-hero">
+            <div class="kicker">antare74 · web tools</div>
+            <h1><span class="gradient-text">PDF Tools</span></h1>
+            <p>
+                A grab-bag of PDF utilities that run entirely in your browser — no upload, no server,
+                nothing leaves your device. Built with pdf-lib and pdf.js.
+            </p>
+        </section>
+
+        <div class="group-label">Organize</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="merge/"><span class="ic">🔗</span>
+                <h3>Merge PDF</h3>
+                <p>Combine several PDFs into one, in the order you choose.</p>
+            </a>
+            <a class="tool-card" href="split/"><span class="ic">✂️</span>
+                <h3>Split PDF</h3>
+                <p>Extract a page range, or split into separate files.</p>
+            </a>
+            <a class="tool-card" href="organize/"><span class="ic">🗂️</span>
+                <h3>Organize pages</h3>
+                <p>Reorder, duplicate, or delete pages with a page list.</p>
+            </a>
+            <a class="tool-card" href="rotate/"><span class="ic">🔄</span>
+                <h3>Rotate PDF</h3>
+                <p>Turn all pages, or just some, by 90/180/270°.</p>
+            </a>
+            <a class="tool-card" href="crop/"><span class="ic">🖼️</span>
+                <h3>Crop PDF</h3>
+                <p>Trim margins from every page by percentage.</p>
+            </a>
         </div>
-        <!-- PDF Viewer Section -->
-        <div class="max-h-[calc(100vh-220px)] overflow-y-auto flex items-center justify-center">
-            <div id="pdf-container" class="border rounded-lg overflow-hidden relative">
-                <canvas id="pdf-render"></canvas>
-                <!-- Selection Box for Coordinates -->
-                <div id="selection-box" class="absolute pointer-events-none border border-blue-500"></div>
-            </div>
+
+        <div class="group-label">Convert</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="pdf-to-jpg/"><span class="ic">🏞️</span>
+                <h3>PDF → JPG</h3>
+                <p>Render each page to a JPG or PNG image (zipped).</p>
+            </a>
+            <a class="tool-card" href="jpg-to-pdf/"><span class="ic">📄</span>
+                <h3>JPG → PDF</h3>
+                <p>Turn a batch of images into a single PDF.</p>
+            </a>
         </div>
-    </div>
-    <!-- Scripts (pdf.js v3.2.146, served locally) -->
-    <script src="./assets/js/build/pdf.min.js"></script>
-    <script src="./assets/js/script.js"></script>
+
+        <div class="group-label">Edit</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="page-numbers/"><span class="ic">#️⃣</span>
+                <h3>Page numbers</h3>
+                <p>Stamp page numbers with position and format options.</p>
+            </a>
+            <a class="tool-card" href="watermark/"><span class="ic">💧</span>
+                <h3>Watermark</h3>
+                <p>Overlay text or an image across every page.</p>
+            </a>
+            <a class="tool-card" href="sign/"><span class="ic">✍️</span>
+                <h3>Sign PDF</h3>
+                <p>Draw a signature and drop it onto a page.</p>
+            </a>
+            <a class="tool-card" href="metadata/"><span class="ic">🏷️</span>
+                <h3>Edit metadata</h3>
+                <p>Change title, author, subject, keywords and more.</p>
+            </a>
+        </div>
+
+        <div class="group-label">Optimize &amp; extract</div>
+        <div class="tool-grid">
+            <a class="tool-card" href="compress/"><span class="ic">🗜️</span>
+                <h3>Compress PDF</h3>
+                <p>Shrink file size by re-rasterizing pages at lower DPI.</p>
+            </a>
+            <a class="tool-card" href="unlock/"><span class="ic">🔓</span>
+                <h3>Unlock PDF</h3>
+                <p>Strip owner-password permission restrictions.</p>
+            </a>
+            <a class="tool-card" href="extract-text/"><span class="ic">📝</span>
+                <h3>Extract text</h3>
+                <p>Pull the plain text out of a PDF, page by page.</p>
+            </a>
+            <a class="tool-card" href="coordinate-viewer/"><span class="ic">📐</span>
+                <h3>Coordinate viewer</h3>
+                <p>Read back the exact coordinates of a region on a page.</p>
+            </a>
+        </div>
+    </main>
+
+    <footer class="pt-footer">
+        Runs 100% in your browser · <a href="https://antare74.github.io/">← back to portfolio</a>
+    </footer>
+
+    <script src="assets/js/pdf-tools.js"></script>
+    <script>PT.mountHeader();</script>
 </body>
+
 </html>

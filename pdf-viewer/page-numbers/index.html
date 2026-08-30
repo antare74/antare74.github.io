@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add page numbers — PDF Tools</title>
+    <meta name="description" content="Stamp page numbers onto a PDF with control over position, format, start number and font size. Runs in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/page-numbers/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Add page numbers</h1>
+            <p>Uses Helvetica. <code>{n}</code> is the page number, <code>{total}</code> the page count.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">#️⃣</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Options</h2>
+            <div class="controls">
+                <div class="field">
+                    <label for="fmt">Format</label>
+                    <input type="text" id="fmt" value="{n} / {total}">
+                </div>
+                <div class="field">
+                    <label for="pos">Position</label>
+                    <select id="pos">
+                        <option value="bc" selected>Bottom center</option>
+                        <option value="br">Bottom right</option>
+                        <option value="bl">Bottom left</option>
+                        <option value="tc">Top center</option>
+                        <option value="tr">Top right</option>
+                        <option value="tl">Top left</option>
+                    </select>
+                </div>
+                <div class="field"><label for="fs">Font size — <span id="fsV">11</span></label><input type="range" id="fs" min="7" max="24" step="1" value="11"></div>
+                <div class="field"><label for="mg">Margin (pt) — <span id="mgV">28</span></label><input type="range" id="mg" min="10" max="72" step="2" value="28"></div>
+                <div class="field"><label for="start">Start at</label><input type="number" id="start" value="1"></div>
+                <div class="field"><label for="color">Color</label><input type="color" id="color" value="#333333"></div>
+            </div>
+            <label class="check" style="margin-top:12px;"><input type="checkbox" id="skip"> Skip the first page</label>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Stamp &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Add page numbers");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
+        let file = null, buf = null;
+        [["fs", "fsV"], ["mg", "mgV"]].forEach(([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value)));
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        const hex = (h) => {
+            const n = parseInt(h.slice(1), 16);
+            return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+        };
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Working…");
+            try {
+                const { PDFDocument, StandardFonts, rgb } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
+                const font = await doc.embedFont(StandardFonts.Helvetica);
+                const pages = doc.getPages();
+                const fmt = $("#fmt").value, pos = $("#pos").value, fs = +$("#fs").value;
+                const mg = +$("#mg").value, start = parseInt($("#start").value) || 1, skip = $("#skip").checked;
+                const [cr, cg, cb] = hex($("#color").value);
+                pages.forEach((p, i) => {
+                    if (skip && i === 0) return;
+                    const label = fmt.replace(/\{n\}/g, start + i - (skip ? 1 : 0)).replace(/\{total\}/g, pages.length - (skip ? 1 : 0));
+                    const { width, height } = p.getSize();
+                    const tw = font.widthOfTextAtSize(label, fs);
+                    let x = mg, y = mg;
+                    if (pos[1] === "c") x = (width - tw) / 2;
+                    if (pos[1] === "r") x = width - mg - tw;
+                    if (pos[0] === "t") y = height - mg - fs;
+                    p.drawText(label, { x, y, size: fs, font, color: rgb(cr, cg, cb) });
+                });
+                download(await doc.save(), file.name.replace(/\.pdf$/i, "") + "_numbered.pdf", "application/pdf");
+                status($("#st"), "Done.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

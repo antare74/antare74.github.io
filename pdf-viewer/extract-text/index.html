@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extract text from PDF — PDF Tools</title>
+    <meta name="description" content="Pull the plain text out of a PDF, page by page, then copy it or download a .txt file. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/extract-text/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Extract text</h1>
+            <p>Works on PDFs with a real text layer. Scanned images won't produce text (no OCR).</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">📝</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <label class="check"><input type="checkbox" id="marks" checked> Insert “--- Page N ---” markers</label>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Extract</button>
+                <button class="btn btn-ghost" id="copy" disabled>Copy</button>
+                <button class="btn btn-ghost" id="dl" disabled>Download .txt</button>
+            </div>
+            <div class="status" id="st"></div>
+            <textarea id="out" style="margin-top:12px; min-height:320px;" placeholder="Extracted text appears here…"></textarea>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Extract text");
+        const { $, dropzone, renderChips, pdfjs, download, setBusy, status, toast } = PT;
+        let file = null, buf = null;
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Reading…");
+            try {
+                const lib = await pdfjs();
+                const doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+                const marks = $("#marks").checked;
+                let text = "";
+                for (let n = 1; n <= doc.numPages; n++) {
+                    status($("#st"), "Page " + n + " / " + doc.numPages + "…");
+                    const content = await (await doc.getPage(n)).getTextContent();
+                    let last = null, line = "";
+                    const parts = [];
+                    content.items.forEach((it) => {
+                        if (!("str" in it)) return;
+                        const y = it.transform[5];
+                        if (last !== null && Math.abs(y - last) > 2) { parts.push(line.trim()); line = ""; }
+                        line += it.str + (it.hasEOL ? "\n" : " ");
+                        last = y;
+                    });
+                    if (line.trim()) parts.push(line.trim());
+                    if (marks) text += "\n--- Page " + n + " ---\n\n";
+                    text += parts.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+                }
+                doc.destroy();
+                $("#out").value = text.trim();
+                $("#copy").disabled = $("#dl").disabled = !text.trim();
+                status($("#st"), "Done — " + text.trim().length.toLocaleString() + " characters.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+
+        $("#copy").addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText($("#out").value); toast("Copied"); }
+            catch (e) { toast("Copy failed"); }
+        });
+        $("#dl").addEventListener("click", () =>
+            download($("#out").value, (file ? file.name.replace(/\.pdf$/i, "") : "text") + ".txt", "text/plain")
+        );
+    </script>
+</body>
+
+</html>

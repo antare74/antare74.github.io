@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compress PDF — PDF Tools</title>
+    <meta name="description" content="Shrink a PDF by re-rendering each page to a JPEG at a chosen DPI and rebuilding the file. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/compress/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Compress PDF</h1>
+            <p>Best for scan-heavy or image-heavy PDFs. Pages are flattened to images, so selectable text is lost.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🗜️</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Target</h2>
+            <div class="radio-row" id="lvl">
+                <label class="check"><input type="radio" name="lvl" value="screen"> Small — 72 DPI</label>
+                <label class="check"><input type="radio" name="lvl" value="ebook" checked> Balanced — 110 DPI</label>
+                <label class="check"><input type="radio" name="lvl" value="print"> High — 150 DPI</label>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Compress &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+            <p class="note" id="sizes"></p>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Compress PDF");
+        const { $, dropzone, renderChips, pdfLib, renderPdfPages, canvasToBlob, download, setBusy, status, fmtSize } = PT;
+        let file = null, buf = null;
+        const PRESETS = { screen: [72, 0.6], ebook: [110, 0.72], print: [150, 0.82] };
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#sizes").textContent = "Original: " + fmtSize(file.size);
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Rendering…");
+            try {
+                const [dpi, q] = PRESETS[$("#lvl input:checked").value];
+                const scale = dpi / 72;
+                const { PDFDocument } = await pdfLib();
+                const out = await PDFDocument.create();
+                await renderPdfPages(buf, scale, async (canvas, n, tot) => {
+                    status($("#st"), "Page " + n + " / " + tot + "…");
+                    const blob = await canvasToBlob(canvas, "image/jpeg", q);
+                    const img = await out.embedJpg(await blob.arrayBuffer());
+                    // back to PDF points (72 dpi)
+                    const pw = canvas.width / scale, ph = canvas.height / scale;
+                    out.addPage([pw, ph]).drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+                });
+                const bytes = await out.save();
+                download(bytes, file.name.replace(/\.pdf$/i, "") + "_compressed.pdf", "application/pdf");
+                const pct = Math.round((1 - bytes.length / file.size) * 100);
+                $("#sizes").textContent = "Original: " + fmtSize(file.size) + "  →  New: " + fmtSize(bytes.length) +
+                    (pct > 0 ? "  (−" + pct + "%)" : "  (no reduction — file was already lean)");
+                status($("#st"), "Done.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

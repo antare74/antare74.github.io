@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge PDF — PDF Tools</title>
+    <meta name="description" content="Combine multiple PDF files into a single document, in the order you choose. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/merge/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Merge PDF</h1>
+            <p>Drop in two or more PDFs, arrange them, and download one combined file.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🔗</div>
+                <p><strong>Choose PDF files</strong> or drop them here</p>
+                <div class="hint">You can add more later · order matters</div>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Merge &amp; download</button>
+                <button class="btn btn-ghost" id="clear">Clear</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Merge PDF");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
+        let files = [];
+        const chips = $("#chips"), opts = $("#opts");
+
+        function refresh() {
+            renderChips(chips, files, {
+                reorder: true,
+                onRemove: (i) => { files.splice(i, 1); refresh(); },
+                onReorder: (from, to) => {
+                    if (to < 0 || to >= files.length) return;
+                    const [m] = files.splice(from, 1); files.splice(to, 0, m); refresh();
+                },
+            });
+            opts.hidden = files.length < 1;
+        }
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf", multiple: true,
+            onFiles: (list) => {
+                files = files.concat(list.filter((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf"));
+                refresh();
+            },
+        });
+
+        $("#clear").addEventListener("click", () => { files = []; refresh(); status($("#st"), ""); });
+
+        $("#go").addEventListener("click", async () => {
+            if (files.length < 2) return toast("Add at least 2 PDFs");
+            const btn = $("#go");
+            setBusy(btn, true);
+            status($("#st"), "Merging…");
+            try {
+                const { PDFDocument } = await pdfLib();
+                const out = await PDFDocument.create();
+                for (const f of files) {
+                    const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+                    const pages = await out.copyPages(src, src.getPageIndices());
+                    pages.forEach((p) => out.addPage(p));
+                }
+                const bytes = await out.save();
+                download(bytes, "merged.pdf", "application/pdf");
+                status($("#st"), "Done — " + out.getPageCount() + " pages.", "ok");
+            } catch (e) {
+                console.error(e);
+                status($("#st"), "Failed: " + e.message, "err");
+            } finally {
+                setBusy(btn, false);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit PDF metadata — PDF Tools</title>
+    <meta name="description" content="View and edit a PDF's title, author, subject, keywords, creator and producer. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/metadata/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Edit metadata</h1>
+            <p>Fields are pre-filled from the file. Clear a field to blank it out.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🏷️</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Document properties</h2>
+            <div class="controls">
+                <div class="field"><label for="title">Title</label><input type="text" id="title"></div>
+                <div class="field"><label for="author">Author</label><input type="text" id="author"></div>
+                <div class="field"><label for="subject">Subject</label><input type="text" id="subject"></div>
+                <div class="field"><label for="keywords">Keywords (comma separated)</label><input type="text" id="keywords"></div>
+                <div class="field"><label for="creator">Creator</label><input type="text" id="creator"></div>
+                <div class="field"><label for="producer">Producer</label><input type="text" id="producer"></div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Save &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Edit metadata");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
+        let file = null, buf = null;
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                const { PDFDocument } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+                $("#title").value = doc.getTitle() || "";
+                $("#author").value = doc.getAuthor() || "";
+                $("#subject").value = doc.getSubject() || "";
+                $("#keywords").value = (doc.getKeywords() || "");
+                $("#creator").value = doc.getCreator() || "";
+                $("#producer").value = doc.getProducer() || "";
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Saving…");
+            try {
+                const { PDFDocument } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+                doc.setTitle($("#title").value);
+                doc.setAuthor($("#author").value);
+                doc.setSubject($("#subject").value);
+                doc.setKeywords($("#keywords").value.split(",").map((s) => s.trim()).filter(Boolean));
+                doc.setCreator($("#creator").value);
+                doc.setProducer($("#producer").value);
+                doc.setModificationDate(new Date());
+                download(await doc.save(), file.name.replace(/\.pdf$/i, "") + "_meta.pdf", "application/pdf");
+                status($("#st"), "Done.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

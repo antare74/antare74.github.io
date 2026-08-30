@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock PDF — PDF Tools</title>
+    <meta name="description" content="Remove owner-password permission restrictions (no-print, no-copy) from a PDF you are allowed to open. Runs in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/unlock/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Unlock PDF</h1>
+            <p>Clears “owner password” restrictions — the ones that block printing, copying or editing on a
+                file you can still open normally.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">🔓</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Unlock &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+            <p class="note">This does <strong>not</strong> break encryption. If a PDF asks for a password
+                just to open it, that password is still required and this tool can't help.</p>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Unlock PDF");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status } = PT;
+        let file = null, buf = null;
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Working…");
+            try {
+                const { PDFDocument } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
+                // re-saving through pdf-lib drops the encryption dictionary
+                const bytes = await doc.save({ useObjectStreams: false });
+                download(bytes, file.name.replace(/\.pdf$/i, "") + "_unlocked.pdf", "application/pdf");
+                status($("#st"), "Done — restrictions removed.", "ok");
+            } catch (e) {
+                console.error(e);
+                status($("#st"), "Failed — this file is likely protected with an open password. " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

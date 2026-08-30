@@ -1,5 +1,7 @@
-// Point pdf.js at its local worker (v3 requires this)
-pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/js/build/pdf.worker.min.js';
+// Point pdf.js at its local worker (v3 requires this).
+// Resolved relative to THIS script so the page can live in any subfolder.
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+    new URL('build/pdf.worker.min.js', document.currentScript.src).href;
 
 // Constants
 const selectionBox = document.getElementById('selection-box');

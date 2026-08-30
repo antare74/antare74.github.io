@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watermark PDF — PDF Tools</title>
+    <meta name="description" content="Overlay a text or image watermark across every page of a PDF, with opacity, rotation and position control. Runs in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/watermark/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>Watermark</h1>
+            <p>Stamp text or an image over every page. Text uses Helvetica.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">💧</div>
+                <p><strong>Choose a PDF</strong> or drop it here</p>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <div class="radio-row" id="mode">
+                <label class="check"><input type="radio" name="mode" value="text" checked> Text</label>
+                <label class="check"><input type="radio" name="mode" value="image"> Image (PNG/JPG)</label>
+            </div>
+
+            <div class="controls" id="textOpts" style="margin-top:14px;">
+                <div class="field"><label for="txt">Text</label><input type="text" id="txt" value="CONFIDENTIAL"></div>
+                <div class="field"><label for="tsize">Font size — <span id="tsizeV">60</span></label><input type="range" id="tsize" min="12" max="160" step="2" value="60"></div>
+                <div class="field"><label for="tcolor">Color</label><input type="color" id="tcolor" value="#ff0000"></div>
+            </div>
+
+            <div class="controls" id="imgOpts" style="margin-top:14px; display:none;">
+                <div class="field">
+                    <label>Watermark image</label>
+                    <div class="dropzone" id="wdz" style="padding:18px;">
+                        <p id="wdzLabel"><strong>Choose image</strong></p>
+                    </div>
+                </div>
+                <div class="field"><label for="iscale">Scale (% of page width) — <span id="iscaleV">40</span></label><input type="range" id="iscale" min="10" max="100" step="5" value="40"></div>
+            </div>
+
+            <div class="controls" style="margin-top:14px;">
+                <div class="field"><label for="opacity">Opacity — <span id="opacityV">0.25</span></label><input type="range" id="opacity" min="0.05" max="1" step="0.05" value="0.25"></div>
+                <div class="field"><label for="rot">Rotation — <span id="rotV">45</span>°</label><input type="range" id="rot" min="0" max="90" step="5" value="45"></div>
+                <div class="field">
+                    <label for="pos">Position</label>
+                    <select id="pos">
+                        <option value="center" selected>Center</option>
+                        <option value="tile">Tiled</option>
+                        <option value="topleft">Top left</option>
+                        <option value="bottomright">Bottom right</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Apply &amp; download</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("Watermark");
+        const { $, $$, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
+        let file = null, buf = null, wmImg = null, wmIsPng = false;
+
+        [["tsize", "tsizeV"], ["iscale", "iscaleV"], ["opacity", "opacityV"], ["rot", "rotV"]].forEach(
+            ([a, b]) => $("#" + a).addEventListener("input", (e) => ($("#" + b).textContent = e.target.value))
+        );
+
+        dropzone($("#dz"), {
+            accept: "application/pdf,.pdf",
+            onFiles: async (list) => {
+                file = list[0]; buf = await file.arrayBuffer();
+                renderChips($("#chips"), [file], { onRemove: () => location.reload() });
+                $("#opts").hidden = false;
+            },
+        });
+        dropzone($("#wdz"), {
+            accept: "image/png,image/jpeg,.png,.jpg,.jpeg",
+            onFiles: async (list) => {
+                wmImg = await list[0].arrayBuffer();
+                wmIsPng = /png/i.test(list[0].type) || /\.png$/i.test(list[0].name);
+                $("#wdzLabel").innerHTML = "<strong>" + PT.escapeHtml(list[0].name) + "</strong>";
+            },
+        });
+
+        function syncMode() {
+            const m = $("#mode input:checked").value;
+            $("#textOpts").style.display = m === "text" ? "" : "none";
+            $("#imgOpts").style.display = m === "image" ? "" : "none";
+        }
+        $$("#mode input").forEach((r) => r.addEventListener("change", syncMode));
+
+        const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+
+        $("#go").addEventListener("click", async () => {
+            if (!file) return;
+            const mode = $("#mode input:checked").value;
+            if (mode === "image" && !wmImg) return toast("Pick a watermark image");
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Working…");
+            try {
+                const { PDFDocument, StandardFonts, rgb, degrees } = await pdfLib();
+                const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
+                const opacity = +$("#opacity").value, rot = +$("#rot").value, pos = $("#pos").value;
+                let font, embImg;
+                if (mode === "text") font = await doc.embedFont(StandardFonts.Helvetica);
+                else embImg = wmIsPng ? await doc.embedPng(wmImg) : await doc.embedJpg(wmImg);
+
+                for (const p of doc.getPages()) {
+                    const { width, height } = p.getSize();
+                    const spots = [];
+                    if (pos === "tile") {
+                        for (let gx = 0.25; gx < 1; gx += 0.5)
+                            for (let gy = 0.2; gy < 1; gy += 0.3) spots.push([width * gx, height * gy]);
+                    } else if (pos === "topleft") spots.push([width * 0.28, height * 0.85]);
+                    else if (pos === "bottomright") spots.push([width * 0.72, height * 0.15]);
+                    else spots.push([width / 2, height / 2]);
+
+                    for (const [cx, cy] of spots) {
+                        if (mode === "text") {
+                            const txt = $("#txt").value || " ";
+                            const size = pos === "tile" ? +$("#tsize").value * 0.5 : +$("#tsize").value;
+                            const tw = font.widthOfTextAtSize(txt, size);
+                            const [r, g, b] = hex($("#tcolor").value);
+                            p.drawText(txt, {
+                                x: cx - tw / 2, y: cy - size / 2, size, font,
+                                color: rgb(r, g, b), opacity, rotate: degrees(rot),
+                            });
+                        } else {
+                            const w = width * (+$("#iscale").value / 100) * (pos === "tile" ? 0.5 : 1);
+                            const h = (embImg.height / embImg.width) * w;
+                            p.drawImage(embImg, { x: cx - w / 2, y: cy - h / 2, width: w, height: h, opacity, rotate: degrees(rot) });
+                        }
+                    }
+                }
+                download(await doc.save(), file.name.replace(/\.pdf$/i, "") + "_watermarked.pdf", "application/pdf");
+                status($("#st"), "Done.", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>

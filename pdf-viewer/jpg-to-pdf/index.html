@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPG to PDF — PDF Tools</title>
+    <meta name="description" content="Combine JPG and PNG images into a single PDF, one image per page. Runs entirely in your browser.">
+    <link rel="canonical" href="https://antare74.github.io/pdf-viewer/jpg-to-pdf/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/pdf-tools.css" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
+</head>
+
+<body>
+    <main class="wrap wrap-sm tool-shell">
+        <div class="pt-hero">
+            <div class="kicker">PDF Tools</div>
+            <h1>JPG → PDF</h1>
+            <p>Add images in the order you want them. JPG and PNG are supported.</p>
+        </div>
+
+        <div class="panel">
+            <div class="dropzone" id="dz">
+                <div class="dz-icon">📄</div>
+                <p><strong>Choose images</strong> or drop them here</p>
+                <div class="hint">JPG / PNG · order matters</div>
+            </div>
+            <div class="filechips" id="chips"></div>
+        </div>
+
+        <div class="panel" id="opts" hidden>
+            <h2>Options</h2>
+            <div class="controls">
+                <div class="field">
+                    <label for="size">Page size</label>
+                    <select id="size">
+                        <option value="fit">Fit page to each image</option>
+                        <option value="a4p">A4 portrait</option>
+                        <option value="a4l">A4 landscape</option>
+                        <option value="letter">US Letter portrait</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="margin">Margin (pt) — <span id="mV">0</span></label>
+                    <input type="range" id="margin" min="0" max="72" step="4" value="0">
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="go">Build PDF</button>
+                <button class="btn btn-ghost" id="clear">Clear</button>
+            </div>
+            <div class="status" id="st"></div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">Runs 100% in your browser · <a href="../">← All PDF Tools</a></footer>
+
+    <script src="../assets/js/pdf-tools.js"></script>
+    <script>
+        PT.mountHeader("JPG to PDF");
+        const { $, dropzone, renderChips, pdfLib, download, setBusy, status, toast } = PT;
+        let files = [];
+        $("#margin").addEventListener("input", (e) => ($("#mV").textContent = e.target.value));
+
+        function refresh() {
+            renderChips($("#chips"), files, {
+                reorder: true,
+                onRemove: (i) => { files.splice(i, 1); refresh(); },
+                onReorder: (from, to) => {
+                    if (to < 0 || to >= files.length) return;
+                    const [m] = files.splice(from, 1); files.splice(to, 0, m); refresh();
+                },
+            });
+            $("#opts").hidden = files.length < 1;
+        }
+
+        dropzone($("#dz"), {
+            accept: "image/jpeg,image/png,.jpg,.jpeg,.png", multiple: true,
+            onFiles: (list) => {
+                files = files.concat(list.filter((f) => /image\/(jpeg|png)/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name)));
+                refresh();
+            },
+        });
+        $("#clear").addEventListener("click", () => { files = []; refresh(); status($("#st"), ""); });
+
+        const SIZES = { a4p: [595.28, 841.89], a4l: [841.89, 595.28], letter: [612, 792] };
+
+        $("#go").addEventListener("click", async () => {
+            if (!files.length) return toast("Add at least one image");
+            const btn = $("#go"); setBusy(btn, true); status($("#st"), "Building…");
+            try {
+                const { PDFDocument } = await pdfLib();
+                const doc = await PDFDocument.create();
+                const mode = $("#size").value, margin = +$("#margin").value;
+                for (const f of files) {
+                    const bytes = await f.arrayBuffer();
+                    const isPng = /png/i.test(f.type) || /\.png$/i.test(f.name);
+                    const img = isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+                    let pw, ph;
+                    if (mode === "fit") { pw = img.width + margin * 2; ph = img.height + margin * 2; }
+                    else { [pw, ph] = SIZES[mode]; }
+                    const page = doc.addPage([pw, ph]);
+                    const availW = pw - margin * 2, availH = ph - margin * 2;
+                    const s = Math.min(availW / img.width, availH / img.height);
+                    const w = img.width * s, h = img.height * s;
+                    page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+                }
+                download(await doc.save(), "images.pdf", "application/pdf");
+                status($("#st"), "Done — " + files.length + " page(s).", "ok");
+            } catch (e) {
+                console.error(e); status($("#st"), "Failed: " + e.message, "err");
+            } finally { setBusy(btn, false); }
+        });
+    </script>
+</body>
+
+</html>
