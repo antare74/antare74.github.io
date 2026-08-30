@@ -4,23 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF Tools — merge, split, compress, convert &amp; more</title>
+    <title>Free PDF Tools — Merge, Split, Compress, Sign &amp; Convert Online (100% Private) | Aris Wahyudiyanto</title>
     <meta name="description"
-        content="A free set of browser-based PDF tools by Aris Wahyudiyanto: merge, split, compress, rotate, crop, convert to/from images, add page numbers or watermarks, sign, edit metadata, unlock, and extract text. Files never leave your device.">
+        content="Free client-side PDF tools by Aris Wahyudiyanto: Merge PDF, Split pages, Compress file size, Rotate, Crop, PDF to JPG, Sign documents, Watermark, Edit Metadata, Unlock permissions, and Extract text. 100% private in-browser processing.">
+    <meta name="keywords"
+        content="pdf tools, merge pdf, split pdf, compress pdf, sign pdf online, convert pdf to jpg, watermark pdf, crop pdf, unlock pdf, pdf metadata editor, client side pdf, free private pdf tools">
+    <meta name="author" content="Aris Wahyudiyanto">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#0a0a0c">
     <link rel="canonical" href="https://antare74.github.io/pdf-viewer/">
-    <meta property="og:title" content="PDF Tools — browser-based, private by design">
-    <meta property="og:description"
-        content="Merge, split, compress, convert, sign and more — all client-side. Files never leave your device.">
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aris Wahyudiyanto">
+    <meta property="og:title" content="PDF Tools — 15 Free &amp; Private In-Browser Utilities">
+    <meta property="og:description"
+        content="Merge, split, compress, convert, sign and edit PDFs directly on your device. Zero server uploads.">
     <meta property="og:url" content="https://antare74.github.io/pdf-viewer/">
+    <meta property="og:image" content="https://github.com/antare74.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Private PDF Tools (15 In-Browser Utilities)">
+    <meta name="twitter:description"
+        content="Merge, compress, sign, and convert PDFs 100% in your browser with zero data leaving your machine.">
+    <meta name="twitter:image" content="https://github.com/antare74.png">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "PDF Tools Suite",
+      "url": "https://antare74.github.io/pdf-viewer/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "description": "A 15-tool PDF suite that runs entirely in the browser — merge, split, compress, rotate, crop, PDF to image conversion, page numbers, watermark, sign, metadata, unlock and text extraction.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Aris Wahyudiyanto",
+        "url": "https://antare74.github.io/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my confidential PDF documents uploaded to your server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No! All PDF modifications, rendering, and compressions are processed on your computer using WebAssembly and client-side JavaScript (pdf-lib & pdf.js). Your files are never sent over the internet or saved to any cloud storage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a page count or file size limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because processing happens locally using your device's memory, there are no artificial server limits or paywalls. You can process large documents as long as your computer has available RAM."
+          }
+        }
+      ]
+    }
+    </script>
 
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='13' font-family='monospace' fill='white' text-anchor='middle'%3EPT%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
     <link href="assets/css/pdf-tools.css" rel="stylesheet">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('pt-theme') || 'dark'; } catch (e) {}</script>
@@ -218,6 +281,38 @@
                 <p>Read back the exact coordinates of a region on a page.</p>
             </a>
         </div>
+
+        <!-- Privacy Guarantee Banner -->
+        <div class="privacy-banner">
+            <div class="privacy-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <div class="privacy-content">
+                <strong>100% Client-Side PDF Privacy</strong>
+                <p>Files are loaded directly into browser WebAssembly/JavaScript memory (<code>pdf-lib</code> &amp; <code>pdf.js</code>). No PDF documents, pages, signatures, or metadata ever leave your computer or touch external cloud servers.</p>
+            </div>
+        </div>
+
+        <!-- SEO Information & FAQ -->
+        <section class="seo-section">
+            <h2>Why Choose In-Browser PDF Processing?</h2>
+            <p>
+                Uploading sensitive tax forms, contracts, medical records, or corporate reports to third-party conversion websites poses significant data privacy risks. <strong>PDF Tools by Aris Wahyudiyanto</strong> runs entirely inside your web browser.
+            </p>
+            <div class="faq-grid">
+                <div class="faq-card">
+                    <h4>How does browser-based compression work?</h4>
+                    <p>PDF compression renders document pages to HTML5 canvas bitmaps at optimized DPI levels, removing hidden metadata and uncompressed streams to achieve up to 70% smaller file sizes.</p>
+                </div>
+                <div class="faq-card">
+                    <h4>Is my digital signature securely drawn?</h4>
+                    <p>Yes. Your signature is captured as an HTML5 canvas drawing and stamped onto the PDF coordinate grid locally. It is never stored or transmitted anywhere.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="pt-footer">

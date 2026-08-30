@@ -4,9 +4,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Base64 &amp; URL Encoder / Decoder — Dev Tools</title>
-    <meta name="description" content="Encode &amp; decode Base64 text, files to Data URI, URL encoding, and HTML entities in your browser with full UTF-8 support.">
+    <title>Base64 &amp; Data URI Converter — Text, Image &amp; URL Encoder Online | DevTools</title>
+    <meta name="description"
+        content="Free online Base64 Converter and URL Encoder. Encode & decode UTF-8 text, convert images to Data URIs (img tag / CSS background), and escape HTML entities. 100% private and in-browser.">
+    <meta name="keywords"
+        content="base64 converter, base64 encode, base64 decode, image to base64, data uri generator, url encoder, html entity encoder, utf8 base64 online">
+    <meta name="author" content="Aris Wahyudiyanto">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0c">
     <link rel="canonical" href="https://antare74.github.io/tools/base64-converter/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aris Wahyudiyanto">
+    <meta property="og:title" content="Base64 &amp; Data URI Converter (Text, Image &amp; URL)">
+    <meta property="og:description"
+        content="Encode/decode UTF-8 Base64, convert files to Data URIs, and escape URL/HTML entities. 100% in-browser.">
+    <meta property="og:url" content="https://antare74.github.io/tools/base64-converter/">
+    <meta property="og:image" content="https://github.com/antare74.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Base64 &amp; Data URI Converter">
+    <meta name="twitter:description"
+        content="Fast in-browser UTF-8 Base64 text and image Data URI converter.">
+    <meta name="twitter:image" content="https://github.com/antare74.png">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Base64 & Data URI Converter",
+      "url": "https://antare74.github.io/tools/base64-converter/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "description": "Convert plain text to and from Base64 with full UTF-8 support, generate inline image Data URIs, and encode URL and HTML strings.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Aris Wahyudiyanto",
+        "url": "https://antare74.github.io/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does this Base64 converter support emojis and international characters?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Standard browser btoa fails on non-ASCII characters. This tool uses native TextEncoder/TextDecoder to guarantee full multi-byte UTF-8 character support (including Japanese, Arabic, and emojis)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a Data URI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Data URI allows image and media files to be embedded directly into HTML or CSS as base64-encoded strings (data:image/png;base64,...), eliminating extra HTTP requests."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='13' font-family='monospace' fill='white' text-anchor='middle'%3EDT%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -121,6 +194,38 @@
                 <button class="btn btn-secondary" id="btnUrlDecode">← Decode</button>
             </div>
         </div>
+
+        <!-- Privacy Guarantee -->
+        <div class="privacy-banner">
+            <div class="privacy-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <div class="privacy-content">
+                <strong>100% In-Browser Encoding &amp; Conversion</strong>
+                <p>Text encoding and file conversion execute completely in your local browser environment. No images, documents, or string inputs are ever uploaded to remote servers.</p>
+            </div>
+        </div>
+
+        <!-- SEO Information & FAQ -->
+        <section class="seo-section">
+            <h2>Understanding Base64 and URL Encoding</h2>
+            <p>
+                <strong>Base64</strong> is a binary-to-text encoding scheme that translates raw binary data into a set of 64 ASCII characters. It is ubiquitous in email attachments (MIME), data transmission over text-only protocols, and embedding images directly into stylesheets.
+            </p>
+            <div class="faq-grid">
+                <div class="faq-card">
+                    <h4>Why embed images as Data URIs?</h4>
+                    <p>Embedding icons and logos as <code>data:image/png;base64,...</code> eliminates separate HTTP roundtrips, speeding up first contentful paint (FCP) for single-page applications and email templates.</p>
+                </div>
+                <div class="faq-card">
+                    <h4>What is the difference between URL Encoding and HTML Entities?</h4>
+                    <p><strong>URL Encoding</strong> (percent-encoding) replaces spaces and special characters with <code>%20</code>, <code>%26</code>, etc. for query parameters. <strong>HTML Entity Encoding</strong> converts characters like <code>&lt;</code> and <code>&gt;</code> into <code>&amp;lt;</code> and <code>&amp;gt;</code> to prevent Cross-Site Scripting (XSS).</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="dt-footer">

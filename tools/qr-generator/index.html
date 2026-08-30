@@ -4,9 +4,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Generator — Dev Tools</title>
-    <meta name="description" content="Free browser-based QR Code Generator. Create custom QR codes for URLs, WiFi, WhatsApp, Contact vCards, Emails, and Text.">
+    <title>Free QR Code Generator — Custom Colors, WiFi, WhatsApp &amp; vCard | DevTools</title>
+    <meta name="description"
+        content="Free browser-based QR Code Generator. Create custom, high-resolution QR codes for URLs, WiFi networks, WhatsApp chats, vCards, emails, and plain text. 100% private and client-side.">
+    <meta name="keywords"
+        content="qr code generator, free qr maker, wifi qr code, whatsapp qr code, vcard qr code, custom qr code, high resolution qr code, offline qr code generator">
+    <meta name="author" content="Aris Wahyudiyanto">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0a0a0c">
     <link rel="canonical" href="https://antare74.github.io/tools/qr-generator/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aris Wahyudiyanto">
+    <meta property="og:title" content="Free Custom QR Code Generator — Instant PNG Download">
+    <meta property="og:description"
+        content="Generate high-resolution QR codes for WiFi, WhatsApp, URLs, and Contacts. 100% private in-browser tool.">
+    <meta property="og:url" content="https://antare74.github.io/tools/qr-generator/">
+    <meta property="og:image" content="https://github.com/antare74.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Custom QR Code Generator (WiFi, URL, vCard)">
+    <meta name="twitter:description"
+        content="Generate high-resolution QR codes with custom colors and instant PNG download. 100% client-side.">
+    <meta name="twitter:image" content="https://github.com/antare74.png">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Custom QR Code Generator",
+      "url": "https://antare74.github.io/tools/qr-generator/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "description": "Generate customized QR codes for website URLs, WiFi network auto-connect, WhatsApp direct messages, and digital vCard contacts.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Aris Wahyudiyanto",
+        "url": "https://antare74.github.io/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do QR codes generated here expire?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, never. These are static QR codes that encode your text, URL, or WiFi credentials directly into the barcode matrix. They work indefinitely and do not rely on redirect servers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the WiFi QR code work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The WiFi QR code uses the standard WIFI:S:ssid;T:WPA;P:password;; schema. When scanned by an iPhone or Android camera, it automatically prompts the user to join the network without typing passwords."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6cff'/%3E%3Ctext x='16' y='22' font-size='13' font-family='monospace' fill='white' text-anchor='middle'%3EDT%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -203,6 +276,38 @@
                 </div>
             </div>
         </div>
+
+        <!-- Privacy Guarantee -->
+        <div class="privacy-banner">
+            <div class="privacy-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <div class="privacy-content">
+                <strong>100% In-Browser QR Rendering</strong>
+                <p>Rendered dynamically onto HTML5 Canvas without contacting any third-party QR API. Your WiFi passwords, private messages, and contact details never touch external servers.</p>
+            </div>
+        </div>
+
+        <!-- SEO Information & FAQ -->
+        <section class="seo-section">
+            <h2>Static vs. Dynamic QR Codes</h2>
+            <p>
+                Unlike commercial QR generators that redirect through tracking URLs and stop working unless you pay a monthly subscription, <strong>this generator creates direct, static QR codes</strong>. The encoded data lives entirely inside the 2D matrix pattern and will work forever on any barcode scanner.
+            </p>
+            <div class="faq-grid">
+                <div class="faq-card">
+                    <h4>What error correction level should I choose?</h4>
+                    <p><strong>Level H (High / 30%)</strong> is recommended for printed flyers and posters. It ensures the QR code remains scannable even if partly damaged, dirty, or printed on curved surfaces.</p>
+                </div>
+                <div class="faq-card">
+                    <h4>How does WhatsApp QR Code work?</h4>
+                    <p>It generates an official <code>https://wa.me/&lt;phone&gt;?text=&lt;msg&gt;</code> link that automatically opens WhatsApp and pre-fills your custom message when scanned.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="dt-footer">
