@@ -143,7 +143,9 @@ button { font-family: inherit; }
 .group-label { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); margin: 32px 0 -8px; font-weight: 600; }
 
 /* ---------- Tool Shell & Detail Layout ---------- */
-.tool-shell { padding: 24px 0 60px; flex: 1; }
+/* padding-block only — .tool-shell shares the element with .wrap, whose
+   horizontal padding must be preserved. */
+.tool-shell { padding-top: 24px; padding-bottom: 60px; flex: 1; }
 .tool-shell .dt-hero {
   padding: 0 0 20px;
   text-align: left;
@@ -411,7 +413,7 @@ input[type="color"] {
   .wrap { padding: 0 16px; }
   .dt-header .wrap { height: 54px; }
   .dt-hero { padding: 28px 0 12px; }
-  .tool-shell { padding: 18px 0 50px; }
+  .tool-shell { padding-top: 18px; padding-bottom: 50px; }
   .tool-shell .dt-hero { padding: 0 0 16px; }
   .tool-shell .dt-hero h1 { font-size: 1.6rem; }
   .panel { padding: 18px 16px; margin-bottom: 16px; border-radius: 12px; }
